@@ -1,0 +1,576 @@
+/**
+ * ZARIYANOOR by THS : backend (Google Apps Script + Google Sheets + Google Drive)
+ *
+ * SETUP (details in README.md):
+ *  1. Create a Google Sheet. Extensions > Apps Script. Paste this whole file as Code.gs.
+ *  2. Fill in CONFIG below (Google OAuth Client ID for customer sign-in, your notification email).
+ *  3. Run  setup()  once (authorise when asked). It creates all tabs, starter data, the admin login
+ *     and a daily clean-up trigger that deletes old chats.
+ *  4. Deploy > New deployment > Web app > Execute as: Me, Who has access: Anyone. Copy the /exec URL.
+ *  5. Paste that URL into index.html and admin.html (API_URL).
+ *
+ * ADMIN LOGIN: username/password (checked here on the server, never in the web pages).
+ *  First password comes from INITIAL_ADMIN_PASSWORD. Change it inside the admin panel (Settings > Admin login)
+ *  and then you may delete the value below.
+ * CUSTOMERS: sign in with Google, fill their profile once (saved in the Users tab), enquire, chat and track.
+ */
+const CONFIG = {
+  GOOGLE_CLIENT_ID: 'PASTE_YOUR_CLIENT_ID.apps.googleusercontent.com',   // customer Google sign-in
+  OWNER_EMAIL: 'your.name@gmail.com',      // receives new-enquiry and new-message alerts
+  INITIAL_ADMIN_USER: 'admin',
+  INITIAL_ADMIN_PASSWORD: 'zariyanoor',    // used only until you change it in the admin panel
+  DRIVE_FOLDER: 'Zariyanoor Uploads',      // images are stored here (shared as "anyone with link")
+  TZ: 'Asia/Kolkata'
+};
+
+const SHEETS = {
+  Settings: ['key', 'value'],
+  Categories: ['id', 'parent_id', 'name', 'slug', 'field_set', 'description', 'image', 'sort', 'active'],
+  Products: ['id', 'category_id', 'name', 'slug', 'sku', 'short_desc', 'description', 'price', 'mrp', 'show_price', 'availability', 'status', 'featured', 'field_set', 'attrs', 'sizes', 'colors', 'addons', 'custom', 'media', 'created', 'updated'],
+  Users: ['email', 'name', 'phone', 'country', 'city', 'address', 'source', 'created', 'last_login'],
+  Enquiries: ['id', 'no', 'user_email', 'created', 'name', 'phone', 'phone_digits', 'email', 'city', 'address', 'message', 'channel', 'items', 'total', 'status', 'tracking_id', 'courier', 'tracking_url', 'admin_note', 'updates'],
+  Messages: ['id', 'enq_id', 'sender', 'text', 'image', 'created', 'ts'],
+  Subscribers: ['email', 'phone', 'name', 'source', 'created']
+};
+
+const DEFAULT_SETTINGS = {
+  site_name: 'ZARIYANOOR', brand_sub: 'by THS', company: 'The House of Shagunn',
+  tagline: 'Sarees, Bangles, Jewellery and more',
+  announcement: 'Enquire on WhatsApp  ·  Customization available  ·  Shipping across the globe',
+  hero_kicker: 'Sarees, Bangles, Jewellery and more..',
+  hero_sub: 'Browse our collection, send an enquiry and our team will reach you with the best price. No marketplace, no platform charges.',
+  hero_image: '', logo: '',
+  whatsapp: '918707001215', wa_group: '', telegram: '', phone: '+91 87070 01215', email: 'houseofshagunn@gmail.com',
+  address: 'Baside Naved Complex, Benia Bagh Nai Sarak,\nVaranasi, Uttar Pradesh 221001, India',
+  instagram: 'https://www.instagram.com/zariyanoorths/', google_url: 'https://share.google/eH8tkcMI8OP765Xxi',
+  currency: '₹', show_prices: '1',
+  enable_site: '1', enable_whatsapp: '1', enable_telegram: '1', enable_email: '1',
+  chat_days: '24', source_options: 'Instagram, Facebook, Google search, WhatsApp, Friend or family, Exhibition, Other',
+  newsletter_title: 'Join our newsletter', newsletter_text: 'New arrivals, restocks and offers on sarees, bangles and jewellery. No spam.',
+  shipping_note: 'We ship across the globe. You receive a tracking ID once your order is dispatched.',
+  footer_note: 'best products at best price.',
+  notify_email: '', ack_email: '1'
+};
+const PUBLIC_KEYS = ['site_name', 'brand_sub', 'company', 'tagline', 'announcement', 'hero_kicker', 'hero_sub', 'hero_image', 'logo', 'whatsapp', 'wa_group', 'telegram', 'phone', 'email', 'address', 'instagram', 'google_url', 'currency', 'show_prices', 'enable_site', 'enable_whatsapp', 'enable_telegram', 'enable_email', 'chat_days', 'source_options', 'newsletter_title', 'newsletter_text', 'shipping_note', 'footer_note'];
+const STATUSES = ['new', 'contacted', 'quoted', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled'];
+const STATUS_LABEL = { new: 'Enquiry received', contacted: 'Team contacted you', quoted: 'Price / details shared', confirmed: 'Order confirmed', packed: 'Packed', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled' };
+const IMG_URL = /^https:\/\/drive\.google\.com\/thumbnail\?id=[A-Za-z0-9_-]{10,}&sz=w\d{3,4}$/;
+
+/* ===================== ENTRY POINTS ===================== */
+function doGet(e) {
+  try {
+    const p = e.parameter || {};
+    if (p.action === 'catalog') return json_(catalog_());
+    if (p.action === 'unsub') return unsub_(p);
+    return json_({ ok: true, service: 'zariyanoor', time: new Date().toISOString() });
+  } catch (err) {
+    return json_({ ok: false, error: String(err.message || err) });
+  }
+}
+
+function doPost(e) {
+  try {
+    const raw = (e.postData && e.postData.contents) || '{}';
+    if (raw.length > 14 * 1024 * 1024) throw new Error('Request too large.');
+    const body = JSON.parse(raw);
+    const a = body.action;
+    if (has_(PUBLIC, a)) return json_(PUBLIC[a](body));
+    if (has_(USER, a)) { const me = userAuth_(body.token); return json_(USER[a](body, me)); }
+    if (has_(ADMIN, a)) { adminAuth_(body.token); return json_(ADMIN[a](body)); }
+    return json_({ ok: false, error: 'Unknown action' });
+  } catch (err) {
+    return json_({ ok: false, error: String(err.message || err), code: err.code || '' });
+  }
+}
+
+const PUBLIC = {
+  subscribe: a => withLock_(() => subscribe_(a)),
+  admin_login: a => adminLogin_(a)
+};
+
+/* customers (verified Google account) */
+const USER = {
+  me: (a, me) => ({ ok: true, email: me, profile: profile_(me) }),
+  save_profile: (a, me) => withLock_(() => saveProfile_(a, me)),
+  enquiry: (a, me) => withLock_(() => createEnquiry_(a, me)),
+  my_orders: (a, me) => myOrders_(me),
+  my_messages: (a, me) => { const e = ownEnquiry_(a.enq_id, me); return { ok: true, messages: messages_(e.id), chat_days: chatDays_() }; },
+  send_message: (a, me) => withLock_(() => sendMessage_(a, me, 'user')),
+  upload_user: (a, me) => { if (!limit_('up_' + me, 20, 3600)) throw new Error('Too many uploads. Try later.'); return saveImage_(a, 5); }
+};
+
+/* admin (username + password session) */
+const ADMIN = {
+  admin_data: () => ({
+    ok: true,
+    settings: settings_(),
+    categories: table_('Categories').map(toCat_),
+    products: table_('Products').map(toProduct_),
+    enquiries: table_('Enquiries').map(toEnquiry_).reverse(),
+    threads: threads_(),
+    users: table_('Users').reverse(),
+    subscribers: table_('Subscribers').reverse()
+  }),
+  admin_logout: a => { CacheService.getScriptCache().put(sessKey_(a.token), '', 1); return { ok: true }; },
+  change_password: a => changePassword_(a),
+  save_product: a => withLock_(() => saveProduct_(a.product)),
+  delete_product: a => withLock_(() => { del_('Products', a.id); return { ok: true }; }),
+  save_category: a => withLock_(() => saveCategory_(a.category)),
+  delete_category: a => withLock_(() => deleteCategory_(a.id)),
+  save_settings: a => withLock_(() => saveSettings_(a.settings)),
+  update_enquiry: a => withLock_(() => updateEnquiry_(a)),
+  delete_enquiry: a => withLock_(() => { deleteChat_(a.id); del_('Enquiries', a.id); return { ok: true }; }),
+  admin_messages: a => ({ ok: true, messages: messages_(a.enq_id), chat_days: chatDays_() }),
+  admin_send_message: a => withLock_(() => sendMessage_(a, '', 'admin')),
+  delete_chat: a => withLock_(() => ({ ok: true, deleted: deleteChat_(a.enq_id) })),
+  delete_user: a => withLock_(() => { del_('Users', String(a.email).toLowerCase(), 'email'); return { ok: true }; }),
+  delete_subscriber: a => withLock_(() => { del_('Subscribers', a.email, 'email'); return { ok: true }; }),
+  upload: a => saveImage_(a, 8),
+  send_newsletter: a => sendNewsletter_(a)
+};
+
+/* ===================== ONE-TIME SETUP ===================== */
+function setup() {
+  Object.keys(SHEETS).forEach(sheet_);
+  const have = table_('Settings').map(r => r.key);
+  Object.keys(DEFAULT_SETTINGS).forEach(k => { if (have.indexOf(k) < 0) put_('Settings', { key: k, value: DEFAULT_SETTINGS[k] }, 'key'); });
+  if (table_('Categories').length === 0) {
+    const mk = (name, set, parent, sort) => { const c = { id: id_('c'), parent_id: parent || '', name: name, slug: uniqueSlug_('Categories', name, ''), field_set: set, description: '', image: '', sort: sort, active: '1' }; put_('Categories', c); return c.id; };
+    const s = mk('Sarees', 'saree', '', 1);
+    ['Banarasi Katan Silk', 'Georgette', 'Organza', 'Tanchoi', 'Kora'].forEach((n, i) => mk(n, 'saree', s, i + 1));
+    const b = mk('Bangles', 'bangle', '', 2);
+    ['Glass Bangles', 'Kundan Bangles', 'Bridal Sets'].forEach((n, i) => mk(n, 'bangle', b, i + 1));
+    const j = mk('Jewellery', 'jewellery', '', 3);
+    ['Necklace Sets', 'Earrings', 'Maang Tikka', 'Rings'].forEach((n, i) => mk(n, 'jewellery', j, i + 1));
+  }
+  const P = PropertiesService.getScriptProperties();
+  if (!P.getProperty('SECRET')) P.setProperty('SECRET', Utilities.getUuid() + Utilities.getUuid());
+  if (!P.getProperty('ADMIN_HASH')) setAdminCreds_(CONFIG.INITIAL_ADMIN_USER, CONFIG.INITIAL_ADMIN_PASSWORD);
+  installTriggers();
+  Logger.log('Setup complete. Now deploy as a Web app (Execute as: Me, Access: Anyone).');
+}
+/* daily clean-up of old chats; run again any time, it never creates duplicates */
+function installTriggers() {
+  const have = ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'purgeChats');
+  if (!have) ScriptApp.newTrigger('purgeChats').timeBased().everyDays(1).atHour(3).create();
+}
+
+/* ===================== ADMIN AUTH (username + password) ===================== */
+function hashPw_(salt, pw) {
+  let h = salt + ':' + pw;
+  for (let i = 0; i < 300; i++) h = Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + h));
+  return h;
+}
+function setAdminCreds_(user, pw) {
+  const P = PropertiesService.getScriptProperties(), salt = Utilities.getUuid();
+  P.setProperty('ADMIN_USER', user); P.setProperty('ADMIN_SALT', salt); P.setProperty('ADMIN_HASH', hashPw_(salt, pw));
+}
+function sessKey_(t) { return 'adm_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(t || ''))); }
+function adminLogin_(a) {
+  const cache = CacheService.getScriptCache();
+  if (Number(cache.get('adm_fail') || 0) >= 6) throw new Error('Too many wrong attempts. Wait 15 minutes and try again.');
+  const P = PropertiesService.getScriptProperties();
+  const okUser = String(a.username || '').trim().toLowerCase() === String(P.getProperty('ADMIN_USER') || '').toLowerCase();
+  const okPass = hashPw_(P.getProperty('ADMIN_SALT') || '', String(a.password || '').slice(0, 200)) === P.getProperty('ADMIN_HASH');
+  if (!(okUser && okPass)) { cache.put('adm_fail', String(Number(cache.get('adm_fail') || 0) + 1), 900); throw new Error('Wrong username or password.'); }
+  const token = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+  cache.put(sessKey_(token), '1', 21600);       // 6 hours (Apps Script cache maximum)
+  return { ok: true, token: token };
+}
+function adminAuth_(token) {
+  if (!token || CacheService.getScriptCache().get(sessKey_(token)) !== '1') { const e = new Error('Please sign in again.'); e.code = 'AUTH'; throw e; }
+}
+function changePassword_(a) {
+  const P = PropertiesService.getScriptProperties();
+  if (hashPw_(P.getProperty('ADMIN_SALT') || '', String(a.old_password || '')) !== P.getProperty('ADMIN_HASH')) throw new Error('Current password is wrong.');
+  const np = String(a.new_password || ''), nu = clip_(a.new_username, 60) || P.getProperty('ADMIN_USER');
+  if (np.length < 8) throw new Error('New password must be at least 8 characters.');
+  setAdminCreds_(nu, np);
+  return { ok: true };
+}
+
+/* ===================== CUSTOMER AUTH (Google ID token) ===================== */
+function userAuth_(token) {
+  const fail = m => { const e = new Error(m); e.code = 'AUTH'; throw e; };
+  if (!token) fail('Please sign in with Google.');
+  const cache = CacheService.getScriptCache();
+  const ck = 'tok_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, token));
+  let email = cache.get(ck);
+  if (!email) {
+    const r = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(token), { muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) fail('Session expired. Please sign in again.');
+    const t = JSON.parse(r.getContentText());
+    if (t.aud !== CONFIG.GOOGLE_CLIENT_ID || CONFIG.GOOGLE_CLIENT_ID.indexOf('PASTE_') === 0) fail('This sign-in is not for this app.');
+    if (['accounts.google.com', 'https://accounts.google.com'].indexOf(t.iss) < 0) fail('Invalid token issuer.');
+    if (String(t.email_verified) !== 'true') fail('Google email is not verified.');
+    email = String(t.email).toLowerCase();
+    cache.put(ck, email, 600);
+  }
+  return email;
+}
+
+/* ===================== CUSTOMER PROFILE ===================== */
+function profile_(email) {
+  const u = table_('Users').filter(x => x.email === email)[0];
+  return u ? { email: u.email, name: u.name, phone: u.phone, country: u.country, city: u.city, address: u.address, source: u.source } : null;
+}
+function saveProfile_(a, me) {
+  const old = table_('Users').filter(x => x.email === me)[0];
+  const p = { email: me, name: line_(a.name, 120), phone: line_(a.phone, 30), country: line_(a.country, 80), city: line_(a.city, 80), address: clip_(a.address, 600).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ''), source: line_(a.source, 80) };
+  if (p.name.length < 2) throw new Error('Please enter your name.');
+  const d = p.phone.replace(/\D/g, '');
+  if (d.length < 8 || d.length > 15) throw new Error('Please enter a valid WhatsApp / phone number.');
+  if (!p.country) throw new Error('Please enter your country.');
+  if (p.address.length < 6) throw new Error('Please enter your address.');
+  put_('Users', Object.assign({}, p, { created: old ? old.created : now_(), last_login: now_() }), 'email');
+  return { ok: true, profile: p };
+}
+
+/* ===================== PUBLIC ===================== */
+function catalog_() {
+  const s = settings_(), pub = {};
+  PUBLIC_KEYS.forEach(k => pub[k] = s[k]);
+  return {
+    ok: true, settings: pub,
+    categories: table_('Categories').filter(c => c.active !== '0').map(toCat_).sort((a, b) => a.sort - b.sort),
+    products: table_('Products').filter(p => p.status !== 'hidden').map(toProduct_)
+  };
+}
+
+function createEnquiry_(a, me) {
+  const pr = profile_(me);
+  if (!pr) { const e = new Error('Please complete your profile first.'); e.code = 'PROFILE'; throw e; }
+  if (!limit_('g_enq', 150, 3600) || !limit_('enq_' + me, 10, 3600)) throw new Error('Too many enquiries. Please try again later or message us on WhatsApp.');
+  const digits = pr.phone.replace(/\D/g, '');
+  const prods = {};
+  table_('Products').forEach(p => prods[p.id] = toProduct_(p));
+  const showPrices = settings_().show_prices === '1';
+  const items = [];
+  let total = 0, allPriced = true;
+  (a.items || []).slice(0, 40).forEach(it => {
+    const p = prods[it.pid];
+    if (!p || p.status === 'hidden') return;
+    const size = p.sizes.indexOf(it.size) >= 0 ? it.size : '';
+    const colors = split_(p.colors);
+    const color = colors.indexOf(it.color) >= 0 ? it.color : '';
+    const addons = p.addons.filter(x => (it.addons || []).indexOf(x.name) >= 0).map(x => ({ name: x.name, price: x.price }));
+    const qty = Math.max(1, Math.min(50, Number(it.qty) || 1));
+    let unit = null;
+    if (showPrices && p.show_price && p.price > 0) unit = p.price + addons.reduce((s, x) => s + (x.price || 0), 0);
+    if (unit === null) allPriced = false; else total += unit * qty;
+    items.push({ pid: p.id, name: p.name, sku: p.sku, size: size, color: color, addons: addons, qty: qty, note: line_(it.note, 400), unit: unit });
+  });
+  if (!items.length) throw new Error('Your enquiry list is empty.');
+  const channel = ['site', 'whatsapp', 'telegram', 'email'].indexOf(a.channel) >= 0 ? a.channel : 'site';
+  const existing = table_('Enquiries').map(r => r.no);
+  let no;
+  do { no = 'ZN' + Utilities.formatDate(new Date(), CONFIG.TZ, 'yy') + '-' + rand_(6); } while (existing.indexOf(no) >= 0);   // random, not guessable
+  const enq = {
+    id: id_('e'), no: no, user_email: me, created: now_(), name: pr.name, phone: pr.phone, phone_digits: digits, email: me,
+    city: [pr.city, pr.country].filter(Boolean).join(', '), address: clip_(a.address, 600) || pr.address, message: clip_(a.message, 2000), channel: channel,
+    items: items, total: total, status: 'new', tracking_id: '', courier: '', tracking_url: '', admin_note: '',
+    updates: [{ status: 'new', note: 'We have received your enquiry. Our team will contact you shortly.', at: now_() }]
+  };
+  put_('Enquiries', enq);
+  try { notifyAdmin_(enq, allPriced); } catch (e) { Logger.log('notify failed: ' + e); }
+  try { if (settings_().ack_email === '1') ackCustomer_(enq); } catch (e) { Logger.log('ack failed: ' + e); }
+  return { ok: true, no: no, id: enq.id };
+}
+
+/* ===== customer: orders + chat ===== */
+function ownEnquiry_(id, me) {
+  const r = table_('Enquiries').filter(e => e.id === String(id) && e.user_email === me)[0];
+  if (!r) throw new Error('Order not found.');
+  return toEnquiry_(r);
+}
+function myOrders_(me) {
+  const th = threads_();
+  const orders = table_('Enquiries').filter(e => e.user_email === me).map(toEnquiry_).reverse().map(e => ({
+    id: e.id, no: e.no, created: e.created, status: e.status, total: e.total, channel: e.channel,
+    tracking_id: e.tracking_id, courier: e.courier, tracking_url: e.tracking_url,
+    items: e.items.map(i => ({ name: i.name, qty: i.qty, size: i.size, color: i.color, addons: (i.addons || []).map(x => x.name).join(', '), unit: i.unit })),
+    updates: e.updates.slice().reverse(), thread: th[e.id] || null
+  }));
+  return { ok: true, orders: orders, profile: profile_(me) };
+}
+function threads_() {
+  const t = {};
+  table_('Messages').forEach(m => { const x = t[m.enq_id] || (t[m.enq_id] = { n: 0, last_sender: '', last_at: '' }); x.n++; x.last_sender = m.sender; x.last_at = m.created; });
+  return t;
+}
+function chatDays_() { return Math.max(1, Math.min(365, Number(settings_().chat_days) || 24)); }
+function messages_(enqId) {
+  return table_('Messages').filter(m => m.enq_id === String(enqId)).map(m => ({ id: m.id, sender: m.sender, text: m.text, image: m.image, created: m.created }));
+}
+function sendMessage_(a, me, sender) {
+  const enqRow = sender === 'user' ? ownEnquiry_(a.enq_id, me) : (table_('Enquiries').filter(e => e.id === String(a.enq_id)).map(toEnquiry_)[0]);
+  if (!enqRow) throw new Error('Order not found.');
+  const text = clip_(a.text, 2000).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ''), image = String(a.image || '');
+  if (!text && !image) throw new Error('Write a message or attach a photo.');
+  if (image && !IMG_URL.test(image)) throw new Error('Invalid image.');
+  if (sender === 'user' && !limit_('msg_' + me, 40, 3600)) throw new Error('You are sending messages too fast. Please wait a little.');
+  if (messages_(enqRow.id).length >= 500) throw new Error('This chat is full. Please continue on WhatsApp.');
+  const m = { id: id_('m'), enq_id: enqRow.id, sender: sender, text: text, image: image, created: now_(), ts: String(Date.now()) };
+  put_('Messages', m);
+  try {
+    if (sender === 'user' && limit_('alert_' + enqRow.id, 1, 600)) {
+      MailApp.sendEmail({ to: settings_().notify_email || CONFIG.OWNER_EMAIL, subject: 'New message on ' + enqRow.no + ' from ' + enqRow.name, body: (text || '[photo]') + '\n\nOpen the admin panel > Enquiries > ' + enqRow.no + ' to reply.' });
+    }
+    if (sender === 'admin' && enqRow.email && limit_('ualert_' + enqRow.id, 1, 600)) {
+      const s = settings_();
+      MailApp.sendEmail({ to: enqRow.email, name: s.site_name + ' ' + s.brand_sub, subject: 'New message about your order ' + enqRow.no, body: 'Hello ' + enqRow.name + ',\n\nWe sent you a new message about order ' + enqRow.no + '. Sign in on our website and open My orders to read and reply.\n\n' + s.site_name + ' ' + s.brand_sub });
+    }
+  } catch (e) { Logger.log('msg alert failed: ' + e); }
+  return { ok: true, message: { id: m.id, sender: sender, text: text, image: image, created: m.created } };
+}
+function trashImages_(imgs) {
+  imgs.forEach(u => { const m = /id=([A-Za-z0-9_-]+)/.exec(u || ''); if (!m) return; try { const f = DriveApp.getFileById(m[1]); if (/^zn_/.test(f.getName())) f.setTrashed(true); } catch (e) { Logger.log('trash failed ' + e); } });
+}
+function deleteChat_(enqId) {
+  const rows = table_('Messages').filter(m => m.enq_id === String(enqId));
+  trashImages_(rows.filter(m => m.image).map(m => m.image));
+  const sh = sheet_('Messages');
+  rows.map(r => r._row).sort((x, y) => y - x).forEach(n => sh.deleteRow(n));
+  return rows.length;
+}
+/* runs daily: a chat is removed once its last message is older than "chat_days" (default 24) */
+function purgeChats() {
+  const limitMs = chatDays_() * 86400000, nowMs = Date.now(), last = {};
+  table_('Messages').forEach(m => { last[m.enq_id] = Math.max(last[m.enq_id] || 0, Number(m.ts) || 0); });
+  let n = 0;
+  Object.keys(last).forEach(id => { if (nowMs - last[id] > limitMs) n += deleteChat_(id); });
+  return n;
+}
+
+function subscribe_(a) {
+  if (a.hp) return { ok: true };
+  if (!limit_('g_sub', 80, 3600)) throw new Error('Please try again later.');
+  const email = line_(a.email, 160).toLowerCase(), phone = line_(a.phone, 30);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) && phone.replace(/\D/g, '').length < 8) throw new Error('Enter a valid email address.');
+  if (email && table_('Subscribers').some(s => s.email === email)) return { ok: true, already: true };
+  put_('Subscribers', { email: email, phone: phone, name: line_(a.name, 120), source: line_(a.source || 'website', 40), created: now_() }, 'email');
+  return { ok: true };
+}
+
+function unsub_(p) {
+  const email = String(p.e || '').toLowerCase();
+  if (p.t && p.t === sign_(email)) { del_('Subscribers', email, 'email'); return HtmlService.createHtmlOutput('<p style="font-family:sans-serif;padding:2rem">You have been unsubscribed. Sorry to see you go.</p>'); }
+  return HtmlService.createHtmlOutput('<p style="font-family:sans-serif;padding:2rem">This unsubscribe link is not valid.</p>');
+}
+
+/* ===================== ADMIN OPERATIONS ===================== */
+function saveProduct_(p) {
+  if (!p || !clip_(p.name, 200)) throw new Error('Product name is required.');
+  const old = p.id ? table_('Products').filter(x => x.id === p.id)[0] : null;
+  const num = v => (v === '' || v === null || v === undefined || isNaN(Number(v))) ? '' : Math.max(0, Number(v));
+  const media = (p.media || []).filter(m => /^https?:\/\//i.test(m.url || '')).map(m => ({ type: ['image', 'video', 'youtube'].indexOf(m.type) >= 0 ? m.type : 'image', url: m.url }));
+  const o = {
+    id: old ? old.id : id_('p'), category_id: p.category_id || '', name: clip_(p.name, 200),
+    slug: old ? old.slug : uniqueSlug_('Products', p.name, ''),
+    sku: clip_(p.sku, 60), short_desc: clip_(p.short_desc, 300), description: String(p.description || '').slice(0, 8000),
+    price: num(p.price), mrp: num(p.mrp), show_price: p.show_price ? '1' : '0',
+    availability: ['in_stock', 'made_to_order', 'limited', 'out_of_stock'].indexOf(p.availability) >= 0 ? p.availability : 'in_stock',
+    status: p.status === 'hidden' ? 'hidden' : 'active', featured: p.featured ? '1' : '0',
+    field_set: ['saree', 'bangle', 'jewellery', 'general'].indexOf(p.field_set) >= 0 ? p.field_set : 'general',
+    attrs: p.attrs || {}, sizes: (p.sizes || []).map(s => clip_(s, 60)).filter(Boolean),
+    colors: split_(p.colors).join(', '),
+    addons: (p.addons || []).map(x => ({ name: clip_(x.name, 80), price: Number(x.price) > 0 ? Number(x.price) : 0 })).filter(x => x.name),
+    custom: (p.custom || []).filter(x => x.label && x.value).map(x => ({ label: clip_(x.label, 60), value: clip_(x.value, 300) })),
+    media: media, created: old ? old.created : now_(), updated: now_()
+  };
+  put_('Products', o);
+  return { ok: true, product: toProduct_(Object.assign({}, o, serAll_(o))) };
+}
+
+function saveCategory_(c) {
+  if (!c || !clip_(c.name, 120)) throw new Error('Category name is required.');
+  const all = table_('Categories');
+  const old = c.id ? all.filter(x => x.id === c.id)[0] : null;
+  if (old && c.parent_id) {
+    let cur = c.parent_id, guard = 0;
+    while (cur && guard++ < 10) { if (cur === old.id) throw new Error('A category cannot be placed inside itself.'); const par = all.filter(x => x.id === cur)[0]; cur = par ? par.parent_id : ''; }
+  }
+  const o = {
+    id: old ? old.id : id_('c'), parent_id: c.parent_id || '', name: clip_(c.name, 120), slug: old ? old.slug : uniqueSlug_('Categories', c.name, ''),
+    field_set: ['saree', 'bangle', 'jewellery', 'general'].indexOf(c.field_set) >= 0 ? c.field_set : 'general',
+    description: clip_(c.description, 500), image: /^https?:\/\//i.test(c.image || '') ? c.image : '', sort: Number(c.sort) || 0, active: c.active === false || c.active === '0' ? '0' : '1'
+  };
+  put_('Categories', o);
+  return { ok: true, category: toCat_(o) };
+}
+
+function deleteCategory_(id) {
+  table_('Categories').filter(c => c.parent_id === id).forEach(c => { c.parent_id = ''; put_('Categories', c); });
+  table_('Products').filter(p => p.category_id === id).forEach(p => { p.category_id = ''; put_('Products', p); });
+  del_('Categories', id);
+  return { ok: true };
+}
+
+function saveSettings_(s) {
+  Object.keys(s || {}).forEach(k => { if (DEFAULT_SETTINGS.hasOwnProperty(k)) put_('Settings', { key: k, value: String(s[k] === null ? '' : s[k]).slice(0, 2000) }, 'key'); });
+  return { ok: true, settings: settings_() };
+}
+
+function updateEnquiry_(a) {
+  const row = table_('Enquiries').filter(e => e.id === a.id)[0];
+  if (!row) throw new Error('Enquiry not found.');
+  const e = toEnquiry_(row);
+  const status = STATUSES.indexOf(a.status) >= 0 ? a.status : e.status;
+  const tid = clip_(a.tracking_id, 120);
+  let turl = clip_(a.tracking_url, 500);
+  if (turl && !/^https?:\/\//i.test(turl)) turl = 'https://' + turl;
+  let st = status;
+  if (tid && tid !== e.tracking_id && ['shipped', 'delivered', 'cancelled'].indexOf(st) < 0 && a.status === e.status) st = 'shipped';
+  const tidNew = tid && tid !== e.tracking_id;
+  let note = clip_(a.public_note, 1000);
+  if (!note && tidNew) note = 'Your order has been dispatched. Tracking ID: ' + tid + (a.courier ? ' (' + clip_(a.courier, 80) + ')' : '') + '.';
+  if (st !== e.status || note) e.updates.push({ status: st, note: note, at: now_() });
+  e.status = st; e.tracking_id = tid; e.courier = clip_(a.courier, 80); e.tracking_url = turl; e.admin_note = clip_(a.admin_note, 1000);
+  put_('Enquiries', e);
+  if (a.notify && e.email && (note || st !== row.status)) { try { statusEmail_(e, note); } catch (x) { Logger.log(x); } }
+  return { ok: true, enquiry: e };
+}
+
+function saveImage_(a, maxMb) {
+  const mime = String(a.mime || '');
+  if (['image/jpeg', 'image/png', 'image/webp'].indexOf(mime) < 0) throw new Error('Only JPG, PNG or WEBP images can be uploaded.');
+  const bytes = Utilities.base64Decode(String(a.data || ''));
+  if (bytes.length > maxMb * 1024 * 1024) throw new Error('Image is larger than ' + maxMb + ' MB.');
+  const b = i => (bytes[i] + 256) % 256;
+  const okSig = mime === 'image/jpeg' ? (b(0) === 0xFF && b(1) === 0xD8) : mime === 'image/png' ? (b(0) === 0x89 && b(1) === 0x50 && b(2) === 0x4E && b(3) === 0x47) : (b(0) === 0x52 && b(1) === 0x49 && b(8) === 0x57 && b(9) === 0x45);
+  if (!okSig) throw new Error('That file is not a valid image.');
+  const it = DriveApp.getFoldersByName(CONFIG.DRIVE_FOLDER);
+  const folder = it.hasNext() ? it.next() : DriveApp.createFolder(CONFIG.DRIVE_FOLDER);
+  const ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
+  const file = folder.createFile(Utilities.newBlob(bytes, mime, 'zn_' + Date.now() + '.' + ext));
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return { ok: true, url: 'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w1600' };
+}
+
+function sendNewsletter_(a) {
+  const subject = clip_(a.subject, 150), body = String(a.body || '').slice(0, 6000);
+  if (!subject || !body) throw new Error('Subject and message are required.');
+  const s = settings_();
+  const list = a.test ? [{ email: String(a.test).toLowerCase() }] : table_('Subscribers').filter(x => x.email);
+  if (list.length > MailApp.getRemainingDailyQuota()) throw new Error('Daily email limit reached (' + MailApp.getRemainingDailyQuota() + ' left). Try again tomorrow or send to fewer people.');
+  const base = ScriptApp.getService().getUrl();
+  let sent = 0;
+  list.forEach(sub => {
+    const link = base + '?action=unsub&e=' + encodeURIComponent(sub.email) + '&t=' + sign_(sub.email);
+    MailApp.sendEmail({
+      to: sub.email, subject: subject, name: s.site_name + ' ' + s.brand_sub,
+      htmlBody: '<div style="font-family:Georgia,serif;max-width:560px;margin:auto;color:#141211"><h2 style="letter-spacing:.1em">' + esc_(s.site_name) + '</h2>' + esc_(body).replace(/\n/g, '<br>') +
+        '<hr style="border:0;border-top:1px solid #ddd;margin:24px 0"><p style="font:12px sans-serif;color:#777">' + esc_(s.company) + '. <a href="' + link + '">Unsubscribe</a></p></div>'
+    });
+    sent++;
+  });
+  return { ok: true, sent: sent };
+}
+
+/* ===================== EMAILS ===================== */
+function notifyAdmin_(e, allPriced) {
+  const s = settings_(), to = s.notify_email || CONFIG.OWNER_EMAIL;
+  if (!to) return;
+  const lines = e.items.map((i, n) => (n + 1) + '. ' + i.name + (i.sku ? ' (' + i.sku + ')' : '') + (i.size ? ', size ' + i.size : '') + (i.color ? ', ' + i.color : '') +
+    (i.addons.length ? ', add-ons: ' + i.addons.map(x => x.name + (x.price ? ' +' + x.price : '')).join(', ') : '') + ' x' + i.qty + (i.note ? ' [' + i.note + ']' : '') + (i.unit !== null ? '  = ' + s.currency + i.unit * i.qty : '  (price on enquiry)'));
+  const text = 'New enquiry ' + e.no + ' via ' + e.channel + '\n\n' + lines.join('\n') + (e.total ? '\n\nListed total: ' + s.currency + e.total + (allPriced ? '' : ' (excludes items on enquiry)') : '') +
+    '\n\nName: ' + e.name + '\nPhone: ' + e.phone + '\nEmail: ' + e.email + '\nCity/Country: ' + (e.city || '-') + '\nAddress: ' + (e.address || '-') + '\nMessage: ' + (e.message || '-') + '\n\nWhatsApp: https://wa.me/' + waNum_(e.phone_digits);
+  MailApp.sendEmail({ to: to, subject: 'New enquiry ' + e.no + ' from ' + e.name, body: text, replyTo: e.email });
+}
+function ackCustomer_(e) {
+  const s = settings_();
+  MailApp.sendEmail({
+    to: e.email, name: s.site_name + ' ' + s.brand_sub, subject: 'We received your enquiry ' + e.no,
+    body: 'Hello ' + e.name + ',\n\nThank you for your enquiry. Your enquiry number is ' + e.no + '.\nOur team will contact you on ' + e.phone + ' with availability and our best price.\nSign in on our website and open My orders to chat with us, share photos and track your order.\n\n' + s.site_name + ' ' + s.brand_sub
+  });
+}
+function statusEmail_(e, note) {
+  const s = settings_();
+  MailApp.sendEmail({
+    to: e.email, name: s.site_name + ' ' + s.brand_sub, subject: 'Update on your order ' + e.no + ': ' + STATUS_LABEL[e.status],
+    body: 'Hello ' + e.name + ',\n\nStatus: ' + STATUS_LABEL[e.status] + (note ? '\n' + note : '') + (e.tracking_id ? '\n\nTracking ID: ' + e.tracking_id + (e.courier ? ' (' + e.courier + ')' : '') + (e.tracking_url ? '\nTrack: ' + e.tracking_url : '') : '') + '\n\nYou can also see this in My orders on our website.\n\n' + s.site_name + ' ' + s.brand_sub
+  });
+}
+
+/* ===================== SHEET HELPERS ===================== */
+function ss_() { return SpreadsheetApp.getActiveSpreadsheet(); }
+function sheet_(name) {
+  let sh = ss_().getSheetByName(name);
+  const hdr = SHEETS[name];
+  if (!sh) {
+    sh = ss_().insertSheet(name);
+    sh.getRange(1, 1, 1, hdr.length).setValues([hdr]).setFontWeight('bold');
+    sh.getRange(1, 1, sh.getMaxRows(), hdr.length).setNumberFormat('@');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+function table_(name) {
+  const sh = sheet_(name), hdr = SHEETS[name], last = sh.getLastRow();
+  if (last < 2) return [];
+  return sh.getRange(2, 1, last - 1, hdr.length).getValues().map((r, i) => {
+    const o = { _row: i + 2 };
+    hdr.forEach((h, j) => o[h] = r[j] === '' || r[j] === null ? '' : String(r[j]));
+    return o;
+  });
+}
+function ser_(v) { return v === null || v === undefined ? '' : (typeof v === 'object' ? JSON.stringify(v) : String(v)); }
+function serAll_(o) { const r = {}; Object.keys(o).forEach(k => r[k] = ser_(o[k])); return r; }
+function put_(name, obj, key) {
+  key = key || 'id';
+  const sh = sheet_(name), hdr = SHEETS[name], vals = hdr.map(h => ser_(obj[h]));
+  const hit = table_(name).filter(r => r[key] === String(obj[key]))[0];
+  const row = hit ? hit._row : sh.getLastRow() + 1;
+  sh.getRange(row, 1, 1, hdr.length).setNumberFormat('@').setValues([vals]);
+}
+function del_(name, val, key) {
+  key = key || 'id';
+  const hit = table_(name).filter(r => r[key] === String(val))[0];
+  if (hit) sheet_(name).deleteRow(hit._row);
+}
+function settings_() {
+  const s = Object.assign({}, DEFAULT_SETTINGS);
+  table_('Settings').forEach(r => { if (r.key) s[r.key] = r.value; });
+  return s;
+}
+function jp_(v, d) { try { const x = JSON.parse(v); return x === null || x === undefined ? d : x; } catch (e) { return d; } }
+function toCat_(r) { return { id: r.id, parent_id: r.parent_id, name: r.name, slug: r.slug, field_set: r.field_set || 'general', description: r.description, image: r.image, sort: Number(r.sort) || 0, active: r.active !== '0' }; }
+function toProduct_(r) {
+  return {
+    id: r.id, category_id: r.category_id, name: r.name, slug: r.slug, sku: r.sku, short_desc: r.short_desc, description: r.description,
+    price: r.price === '' ? null : Number(r.price), mrp: r.mrp === '' ? null : Number(r.mrp), show_price: r.show_price !== '0',
+    availability: r.availability || 'in_stock', status: r.status || 'active', featured: r.featured === '1', field_set: r.field_set || 'general',
+    attrs: jp_(r.attrs, {}), sizes: jp_(r.sizes, []), colors: r.colors, addons: jp_(r.addons, []), custom: jp_(r.custom, []), media: jp_(r.media, []), created: r.created, updated: r.updated
+  };
+}
+function toEnquiry_(r) {
+  return {
+    id: r.id, no: r.no, user_email: r.user_email, created: r.created, name: r.name, phone: r.phone, phone_digits: r.phone_digits, email: r.email, city: r.city, address: r.address, message: r.message,
+    channel: r.channel, items: jp_(r.items, []), total: Number(r.total) || 0, status: r.status || 'new', tracking_id: r.tracking_id, courier: r.courier, tracking_url: r.tracking_url,
+    admin_note: r.admin_note, updates: jp_(r.updates, [])
+  };
+}
+function uniqueSlug_(table, base, exceptId) {
+  let s = String(base).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'item', slug = s, i = 2;
+  const all = table_(table);
+  while (all.some(r => r.slug === slug && r.id !== exceptId)) slug = s + '-' + i++;
+  return slug;
+}
+
+/* ===================== SMALL UTILS ===================== */
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function withLock_(fn) { const l = LockService.getScriptLock(); l.waitLock(20000); try { return fn(); } finally { l.releaseLock(); } }
+function now_() { return Utilities.formatDate(new Date(), CONFIG.TZ, "yyyy-MM-dd'T'HH:mm:ss"); }
+function id_(p) { return p + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36); }
+function has_(o, k) { return Object.prototype.hasOwnProperty.call(o, String(k)); }
+function line_(v, n) { return clip_(String(v === null || v === undefined ? '' : v).replace(/[\u0000-\u001f\u007f]+/g, ' '), n); }   // single-line text: no control chars / header injection
+function rand_(n) { const al = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < n; i++) s += al.charAt(Math.floor(Math.random() * al.length)); return s; }
+function limit_(key, max, sec) { const c = CacheService.getScriptCache(), n = Number(c.get(key) || 0); if (n >= max) return false; c.put(key, String(n + 1), sec); return true; }
+function clip_(v, n) { return String(v === null || v === undefined ? '' : v).trim().slice(0, n); }
+function split_(s) { const out = []; String(s || '').split(/[\r\n,]+/).forEach(x => { x = x.trim(); if (x && out.indexOf(x) < 0) out.push(x.slice(0, 60)); }); return out; }
+function esc_(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function waNum_(d) { return d.length === 10 ? '91' + d : d; }
+function sign_(email) {
+  const secret = PropertiesService.getScriptProperties().getProperty('SECRET') || 'x';
+  return Utilities.computeHmacSha256Signature(email, secret).map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('').slice(0, 24);
+}

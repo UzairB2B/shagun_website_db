@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src https: blob:; frame-src https://www.youtube-nocookie.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin | ZARIYANOOR</title>
+<style>
+:root{--ink:#17140f;--bg:#f4f1ea;--card:#fff;--line:#e3ddd0;--muted:#6b645a;--acc:#2a0710;--gold:#b8923f;--ok:#1f7a3a;--bad:#b33;--r:10px}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+a{color:inherit}h1,h2,h3{margin:0}[hidden]{display:none!important}
+.shell{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+.side{background:var(--acc);color:#f6f2ea;padding:1.3rem 1rem;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.logo{display:block;padding:.3rem .6rem 1.4rem}.logo b{display:block;letter-spacing:.16em;font:500 1.05rem Georgia,serif}.logo small{color:#d4b172;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
+.side nav{display:grid;gap:.15rem}.side nav a,.side-foot a,.side-foot button{display:flex;justify-content:space-between;align-items:center;padding:.65rem .8rem;border-radius:8px;text-decoration:none;color:#e9e1d1;font-size:.92rem;background:none;border:0;font-family:inherit;cursor:pointer;text-align:left;width:100%}
+.side nav a:hover,.side-foot a:hover,.side-foot button:hover{background:rgba(255,255,255,.08)}.side nav a.on{background:#f6f2ea;color:var(--acc);font-weight:600}
+.pill-n{background:#d4b172;color:#17140f;border-radius:99px;font-size:.7rem;font-weight:700;padding:.05rem .5rem}
+.side-foot{margin-top:auto;display:grid;gap:.1rem;border-top:1px solid rgba(255,255,255,.15);padding-top:.8rem}.me{font-size:.75rem;color:#d4b172;padding:.2rem .8rem;overflow-wrap:anywhere}
+.main{min-width:0}.top{display:flex;align-items:center;gap:.8rem;padding:1rem 1.5rem;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}.top h1{font-size:1.25rem;font-weight:600}.menu-btn{display:none;background:none;border:0;font-size:1.5rem;cursor:pointer}
+.content{padding:1.5rem;max-width:1200px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.2rem;margin-bottom:1.2rem}.card h2{font-size:1.05rem;margin-bottom:.9rem}.card h2 small{font-weight:400;color:var(--muted);font-size:.8rem;margin-left:.4rem}
+.grid{display:grid;gap:1.2rem}.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.split{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:1.2rem;align-items:start}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1rem 1.2rem}.stat b{display:block;font-size:1.8rem;font-weight:600}.stat span{color:var(--muted);font-size:.82rem}
+label{display:block;font-weight:600;font-size:.82rem;margin:0 0 .3rem}label small{font-weight:400;color:var(--muted)}
+input[type=text],input[type=url],input[type=number],input[type=email],input[type=search],input[type=tel],select,textarea,input:not([type]){width:100%;padding:.6rem .7rem;border:1px solid #cfc7b6;border-radius:8px;background:#fff;font:inherit;color:inherit}
+textarea{resize:vertical;min-height:80px}input:focus,select:focus,textarea:focus{outline:2px solid rgba(184,146,63,.5);border-color:var(--gold)}
+.f{margin-bottom:.9rem}.row2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}.help{font-size:.78rem;color:var(--muted);margin:.25rem 0 0}
+.btn{display:inline-block;padding:.6rem 1.1rem;border:0;border-radius:8px;background:var(--acc);color:#fff;font:600 .88rem inherit;font-family:inherit;cursor:pointer;text-decoration:none}.btn:hover{opacity:.9}.btn[disabled]{opacity:.5;cursor:wait}
+.btn-ghost{background:#fff;color:var(--ink);border:1px solid #cfc7b6}.btn-sm{padding:.35rem .7rem;font-size:.8rem}.btn-danger{background:var(--bad)}.btn-ok{background:var(--ok)}
+.bar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;margin-bottom:1rem}.bar .fl{display:flex;gap:.5rem;flex-wrap:wrap}
+.tbl-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.9rem}th{text-align:left;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:.6rem .7rem;border-bottom:1px solid var(--line);white-space:nowrap}td{padding:.65rem .7rem;border-bottom:1px solid #eee8db;vertical-align:middle}tr:hover td{background:#fbf9f4}
+.thumb{width:44px;height:56px;border-radius:5px;object-fit:cover;background:#eee;display:block}
+.tag{display:inline-block;padding:.12rem .55rem;border-radius:99px;font-size:.72rem;font-weight:600;background:#eee8db;color:#5a5144;white-space:nowrap}
+.tag.new{background:#ffe9b8;color:#7a5200}.tag.contacted,.tag.quoted{background:#dbe9ff;color:#1c4c9a}.tag.confirmed,.tag.packed{background:#e6dcff;color:#503294}.tag.shipped{background:#d6f0f5;color:#0b5560}.tag.delivered,.tag.active{background:#d9f2df;color:#17602d}.tag.cancelled,.tag.hidden{background:#f6dada;color:#8a2020}
+.alert{padding:.7rem 1rem;border-radius:8px;margin-bottom:1rem;font-size:.9rem}.alert-error{background:#fbe3e3;color:#8a2020}.alert-info{background:#fff3d6;color:#6b4b00}.alert-ok{background:#e1f4e6;color:#17602d}
+.checks{display:flex;flex-wrap:wrap;gap:.4rem .9rem}.checks label{display:flex;gap:.4rem;align-items:center;font-weight:500;margin:0}.checks input{width:auto}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0}.chip{padding:.3rem .7rem;border:1px dashed #cfc7b6;border-radius:99px;background:#fff;font:inherit;font-size:.8rem;cursor:pointer}.chip:hover{border-color:var(--gold)}
+.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:.7rem;margin-bottom:1rem}
+.mi{border:1px solid var(--line);border-radius:8px;padding:.4rem;background:#fafaf7;font-size:.75rem}.mi .ph{position:relative;aspect-ratio:3/4;border-radius:5px;overflow:hidden;background:#222;margin-bottom:.35rem;display:grid;place-items:center;color:#fff}.mi .ph img,.mi .ph video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.mi .ph b{position:relative;background:rgba(0,0,0,.55);border-radius:99px;padding:.1rem .5rem;font-size:.7rem}
+.mi .acts{display:flex;gap:.25rem}.mi .acts button{flex:1;padding:.2rem;border:1px solid #cfc7b6;border-radius:5px;background:#fff;cursor:pointer;font-size:.8rem}
+.rowx{display:grid;grid-template-columns:1fr 1.3fr auto;gap:.5rem;margin-bottom:.5rem}.rowx.ad{grid-template-columns:1.4fr .8fr auto}
+.tree-row{display:flex;align-items:center;gap:.8rem;padding:.6rem .5rem;border-bottom:1px solid #eee8db}.tree-row .nm{flex:1;min-width:0}.tree-row small{color:var(--muted)}
+.timeline{list-style:none;margin:0;padding:0}.timeline li{padding:.6rem 0 .6rem .9rem;border-left:2px solid var(--line);margin-left:.3rem;position:relative}.timeline li::before{content:"";position:absolute;left:-6px;top:.95rem;width:10px;height:10px;border-radius:50%;background:var(--gold)}.timeline small{color:var(--muted);display:block}
+.kv{display:grid;grid-template-columns:100px 1fr;gap:.35rem .8rem;font-size:.9rem;margin:0}.kv dt{color:var(--muted)}.kv dd{margin:0;overflow-wrap:anywhere}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}.sticky-save{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:1rem 0 .4rem;display:flex;gap:.6rem}
+.up{border:2px dashed #cfc7b6;border-radius:10px;padding:1rem;text-align:center;color:var(--muted);margin-bottom:.8rem}.imgf{display:flex;gap:.5rem;align-items:center}.imgf img{width:48px;height:48px;border-radius:6px;object-fit:cover;background:#eee}
+.login{display:grid;place-items:center;min-height:100vh;background:var(--acc);padding:1rem}.login-box{background:#f6f2ea;padding:2rem;border-radius:14px;width:100%;max-width:380px;text-align:center}.login-box h1{font:400 1.7rem Georgia,serif;letter-spacing:.12em}.login-box p{color:var(--muted);margin:.4rem 0 1.4rem}.login-box #gbtn{display:flex;justify-content:center;min-height:44px}
+.toast{position:fixed;left:50%;bottom:1.5rem;transform:translate(-50%,20px);background:#17140f;color:#fff;padding:.7rem 1.2rem;border-radius:99px;font-size:.88rem;opacity:0;pointer-events:none;transition:.3s;z-index:50}.toast.show{opacity:1;transform:translate(-50%,0)}.toast.err{background:var(--bad)}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.side{position:fixed;left:0;top:0;bottom:0;width:240px;z-index:30;transform:translateX(-100%);transition:transform .25s}.side.open{transform:none}.menu-btn{display:block}.split{grid-template-columns:1fr}.content{padding:1rem}.row2{grid-template-columns:1fr}}
+.chat-log{max-height:22rem;overflow:auto;background:#faf6ee;border:1px solid var(--line,#ddd);border-radius:8px;padding:.7rem;display:flex;flex-direction:column;gap:.5rem;margin-bottom:.7rem}.cm{max-width:85%;padding:.5rem .7rem;border-radius:10px;background:#fff;border:1px solid #ddd;align-self:flex-start}.cm.admin{align-self:flex-end;background:#2a0710;color:#fff;border-color:#2a0710}.cm small{display:block;font-size:.68rem;opacity:.7}.cm p{margin:0;overflow-wrap:anywhere}.cm img{max-width:100%;max-height:13rem;border-radius:6px;display:block;margin:.3rem 0}form[data-form=achat] textarea{width:100%;box-sizing:border-box;padding:.6rem;border:1px solid #ccc;border-radius:6px;font:inherit}
+</style>
+</head>
+<body>
+<div id="login" class="login" hidden>
+  <div class="login-box">
+    <h1>ZARIYANOOR</h1><p>Admin sign in</p>
+    <div class="alert alert-error" id="loginErr" hidden></div>
+    <form id="loginForm" autocomplete="on"><div class="f"><label for="lu">Username</label><input id="lu" name="username" autocomplete="username" required></div><div class="f"><label for="lp">Password</label><input id="lp" name="password" type="password" autocomplete="current-password" required></div><button class="btn" type="submit" style="width:100%">Sign in</button></form>
+    <p class="help" style="margin-top:1rem">Checked on the server. After 6 wrong attempts sign-in is locked for 15 minutes.</p>
+  </div>
+</div>
+<div id="shell" class="shell" hidden>
+  <aside class="side" id="side">
+    <a class="logo" href="#/dash"><b id="sbName">ZARIYANOOR</b><small>Admin panel</small></a>
+    <nav id="nav"></nav>
+    <div class="side-foot"><div class="me" id="me"></div><a href="index.html" target="_blank" rel="noopener">View website ↗</a><button type="button" data-act="logout">Sign out</button></div>
+  </aside>
+  <div class="main"><header class="top"><button class="menu-btn" data-act="menu" aria-label="Menu">&#9776;</button><h1 id="title"></h1></header><div class="content" id="view"></div></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+/* =====================================================================
+   CONFIG: paste the same values you used in Code.gs
+   ===================================================================== */
+const API_URL = '';                       // Apps Script Web App URL (ends with /exec)
+
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [].slice.call(r.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safe = u => /^https?:\/\//i.test(u || '') ? u : '';
+const img = (u, w) => { u = safe(u); return u ? u.replace(/(drive\.google\.com\/thumbnail\?[^"]*?sz=)w\d+/, '$1w' + w) : ''; };
+const ytId = u => { const m = String(u || '').match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/); return m ? m[1] : ''; };
+const fmt = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+const ago = iso => { const s = (Date.now() - new Date(iso)) / 1000; return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + ' min ago' : s < 86400 ? Math.floor(s / 3600) + ' hr ago' : s < 604800 ? Math.floor(s / 86400) + ' d ago' : fmt(iso).slice(0, 11); };
+const num = v => (v === '' || v == null || isNaN(+v)) ? '' : +v;
+let toastT; const toast = (m, err) => { const t = $('#toast'); t.textContent = m; t.className = 'toast show' + (err ? ' err' : ''); clearTimeout(toastT); toastT = setTimeout(() => t.className = 'toast', 3200); };
+
+const STATUS = { new: 'Enquiry received', contacted: 'Team contacted you', quoted: 'Price / details shared', confirmed: 'Order confirmed', packed: 'Packed', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled' };
+const AVAIL = { in_stock: 'In stock', made_to_order: 'Made to order', limited: 'Limited stock', out_of_stock: 'Out of stock' };
+const sel = (o, v) => Object.keys(o).map(k => '<option value="' + esc(k) + '"' + (String(v) === k ? ' selected' : '') + '>' + esc(o[k]) + '</option>').join('');
+/* predefined fields per product type */
+const FIELD_SETS = {
+  saree: { label: 'Saree', sizes: [], addons: ['Fall & Pico', 'Blouse stitching', 'Petticoat stitching', 'Tassels / kuchu'], fields: { fabric: ['Fabric', 'Katan silk, Georgette, Organza...'], weave: ['Weave / technique', 'Kadhua, Tanchoi, Jangla...'], work: ['Work / design', 'Jaal, Buta, Meenakari, Zari border...'], length: ['Saree length', '5.5 m saree + 0.8 m blouse'], blouse: ['Blouse piece', ['Included, unstitched', 'Included, contrast', 'Not included']], occasion: ['Occasion', 'Wedding, festive, party...'], care: ['Care', 'Dry clean only'] } },
+  bangle: { label: 'Bangles', sizes: ['2.2', '2.4', '2.6', '2.8', '2.10'], addons: ['Gift box', 'Custom size'], fields: { material: ['Material', 'Glass, lac, metal alloy...'], finish: ['Finish / plating', 'Gold polish, antique, matte...'], work: ['Work / stones', 'Kundan, meenakari, zircon...'], set_qty: ['Pieces in a set', '2 / 4 / 12'], width: ['Width / thickness', '12 mm'], box: ['Gift box', ['Included', 'Not included', 'Available on request']], occasion: ['Occasion', 'Bridal, festive...'] } },
+  jewellery: { label: 'Jewellery', sizes: ['Free size', 'Adjustable', 'Small', 'Medium', 'Large'], addons: ['Gift box', 'Matching earrings', 'Engraving'], fields: { material: ['Material', 'Brass, silver, alloy...'], plating: ['Plating / finish', 'Gold plated, antique...'], stones: ['Stones / beads', 'Kundan, pearl, CZ...'], length: ['Length / dimension', '16 inch, 2.5 inch drop...'], closure: ['Closure', ['Hook', 'Screw back', 'Push back', 'Dori / thread', 'Adjustable', 'Clip on']], weight: ['Approx. weight', '45 g'], occasion: ['Occasion', 'Bridal, party...'], care: ['Care', 'Keep away from water and perfume'] } },
+  general: { label: 'General', sizes: [], addons: ['Gift wrap'], fields: { material: ['Material', ''], occasion: ['Occasion', ''], care: ['Care', ''] } }
+};
+
+/* ---------- API + auth ---------- */
+let TOKEN = null, D = null;
+try { TOKEN = sessionStorage.getItem('zn_tok'); } catch (e) { }
+async function api(action, data) {
+  if (!API_URL) throw new Error('Set API_URL in admin.html first.');
+  const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, token: TOKEN }, data || {})) });
+  const j = await r.json();
+  if (!j.ok) { if (j.code === 'AUTH') { signOut(j.error); } throw new Error(j.error || 'Request failed'); }
+  return j;
+}
+function showLogin(msg) {
+  $('#shell').hidden = true; $('#login').hidden = false;
+  const e = $('#loginErr'); e.hidden = !msg; e.textContent = msg || '';
+  if (!API_URL) { e.hidden = false; e.textContent = 'Set API_URL at the top of admin.html.'; }
+}
+function signOut(msg) {
+  if (TOKEN && API_URL) { fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'admin_logout', token: TOKEN }) }).catch(() => { }); }
+  TOKEN = null; D = null; try { sessionStorage.removeItem('zn_tok'); } catch (e) { }
+  showLogin(typeof msg === 'string' ? msg : '');
+}
+document.addEventListener('submit', async ev => {
+  if (ev.target.id !== 'loginForm') return; ev.preventDefault(); const f = ev.target, b = f.querySelector('button'); b.disabled = true;
+  try { const r = await api('admin_login', { username: f.username.value, password: f.password.value }); TOKEN = r.token; try { sessionStorage.setItem('zn_tok', TOKEN); } catch (e) { } f.password.value = ''; await boot(); }
+  catch (e) { showLogin(e.message); }
+  b.disabled = false;
+});
+async function boot() {
+  if (!TOKEN) return showLogin();
+  try {
+    const d = await api('admin_data'); D = d;
+    $('#login').hidden = true; $('#shell').hidden = false; $('#me').textContent = 'Signed in as admin'; $('#sbName').textContent = d.settings.site_name || 'ZARIYANOOR';
+    go();
+  } catch (e) { if (TOKEN) { showLogin(e.message); } }
+}
+
+/* ---------- helpers on data ---------- */
+const catName = id => { const c = D.categories.find(x => x.id === id); return c ? c.name : '—'; };
+function catFlat() { const out = [], ids = new Set(D.categories.map(c => c.id)); const walk = (pid, d) => D.categories.filter(c => pid === '' ? (!c.parent_id || !ids.has(c.parent_id)) : c.parent_id === pid).sort((a, b) => a.sort - b.sort).forEach(c => { out.push(Object.assign({}, c, { depth: d })); walk(c.id, d + 1); }); walk('', 0); return out; }
+const catOpts = (v, skip) => catFlat().filter(c => !skip || skip.indexOf(c.id) < 0).map(c => '<option value="' + esc(c.id) + '" data-fs="' + esc(c.field_set) + '"' + (c.id === v ? ' selected' : '') + '>' + esc('— '.repeat(c.depth) + c.name) + '</option>').join('');
+const descIds = id => [id].concat(...D.categories.filter(c => c.parent_id === id).map(c => descIds(c.id)));
+const money = n => (D.settings.currency || '₹') + Math.round(+n || 0).toLocaleString('en-IN');
+const cover = p => (p.media.find(m => m.type === 'image') || {}).url || '';
+const waNum = d => { d = String(d).replace(/\D/g, ''); return d.length === 10 ? '91' + d : d; };
+function imgField(name, val, label, help) { return '<div class="f"><label>' + label + '</label><div class="imgf">' + (safe(val) ? '<img src="' + esc(img(val, 120)) + '" alt="" id="pv_' + name + '">' : '<img alt="" id="pv_' + name + '" hidden>') + '<input name="' + name + '" value="' + esc(val || '') + '" placeholder="Paste image link, or upload →" style="flex:1"><label class="btn btn-ghost btn-sm" style="margin:0;cursor:pointer">Upload<input type="file" accept="image/jpeg,image/png,image/webp" data-upfor="' + name + '" hidden></label></div>' + (help ? '<p class="help">' + help + '</p>' : '') + '<p class="help" id="upm_' + name + '"></p></div>'; }
+function toJpeg(file, max) {
+  return new Promise((res, rej) => { const url = URL.createObjectURL(file), im = new Image(); im.onload = () => { const s = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', .86).split(',')[1]); }; im.onerror = () => rej(new Error('Cannot read ' + file.name)); im.src = url; });
+}
+async function uploadFile(file) { const b64 = await toJpeg(file, 1600); const r = await api('upload', { mime: 'image/jpeg', data: b64 }); return r.url; }
+function csv(rows, name) { const q = v => { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }; const blob = new Blob(['﻿' + rows.map(r => r.map(q).join(',')).join('\n')], { type: 'text/csv' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); }
+
+/* ---------- views ---------- */
+const V = {}; let ST = { enqStatus: '', enqQ: '', prodQ: '', prodCat: '' }, PF = null, CF = null;
+const NAV = [['dash', 'Dashboard'], ['enquiries', 'Enquiries'], ['products', 'Products'], ['categories', 'Categories'], ['customers', 'Customers'], ['subscribers', 'Newsletter'], ['settings', 'Settings']];
+
+V.dash = () => {
+  const open = D.enquiries.filter(e => ['contacted', 'quoted', 'confirmed', 'packed', 'shipped'].indexOf(e.status) >= 0).length;
+  const stats = [['New enquiries', D.enquiries.filter(e => e.status === 'new').length], ['Open orders', open], ['Products', D.products.length], ['Categories', D.categories.length], ['Subscribers', D.subscribers.length]];
+  return ['Dashboard', '<div class="grid g4" style="margin-bottom:1.2rem">' + stats.map(s => '<div class="stat"><b>' + s[1] + '</b><span>' + s[0] + '</span></div>').join('') + '</div><div class="split"><div class="card"><h2>Recent enquiries <a class="btn btn-ghost btn-sm" style="float:right" href="#/enquiries">View all</a></h2>' + enqTable(D.enquiries.slice(0, 8)) + '</div><div><div class="card"><h2>Quick actions</h2><p><a class="btn" href="#/product/new">+ Add product</a></p><p><a class="btn btn-ghost" href="#/categories">Manage categories</a></p><p><a class="btn btn-ghost" href="#/settings">Site settings</a></p></div><div class="card"><h2>Enquiry channels</h2><p class="help" style="margin:0">Website form: <b>' + (D.settings.enable_site !== '0' ? 'on' : 'off') + '</b><br>WhatsApp: <b>' + (D.settings.enable_whatsapp !== '0' ? 'on' : 'off') + '</b><br>Email: <b>' + (D.settings.enable_email !== '0' ? 'on' : 'off') + '</b></p></div></div></div>'];
+};
+function enqTable(list) {
+  return '<div class="tbl-wrap"><table><tr><th>No.</th><th>Customer</th><th>Items</th><th>Via</th><th>Status</th><th>Tracking ID</th><th>When</th></tr>' + (list.map(e => '<tr><td><a href="#/enquiry/' + esc(e.id) + '"><b>' + esc(e.no) + '</b></a></td><td>' + esc(e.name) + '<br><small>' + esc(e.phone) + '</small></td><td>' + e.items.length + '</td><td>' + esc(e.channel) + (D.threads && D.threads[e.id] ? ' <span class="pill-n" title="messages">' + D.threads[e.id].n + (D.threads[e.id].last_sender === 'user' ? ' •' : '') + '</span>' : '') + '</td><td><span class="tag ' + esc(e.status) + '">' + esc(STATUS[e.status] || e.status) + '</span></td><td class="mono">' + esc(e.tracking_id || '—') + '</td><td>' + esc(ago(e.created)) + '</td></tr>').join('') || '<tr><td colspan="7">No enquiries yet.</td></tr>') + '</table></div>';
+}
+V.enquiries = () => {
+  const q = ST.enqQ.toLowerCase(), list = D.enquiries.filter(e => (!ST.enqStatus || e.status === ST.enqStatus) && (!q || [e.no, e.name, e.phone, e.tracking_id, e.email].join(' ').toLowerCase().indexOf(q) >= 0));
+  return ['Enquiries', '<div class="bar"><div class="fl"><input type="search" id="enqQ" placeholder="Number, name, phone, tracking ID" value="' + esc(ST.enqQ) + '" style="width:260px"><select id="enqS" style="width:210px"><option value="">All statuses</option>' + sel(STATUS, ST.enqStatus) + '</select></div><div><span class="help">' + list.length + ' shown</span> <button class="btn btn-ghost btn-sm" data-act="exportEnq">Export CSV</button></div></div><div class="card">' + enqTable(list) + '</div>'];
+};
+V.enquiry = id => {
+  const e = D.enquiries.find(x => x.id === id); if (!e) return ['Enquiry', '<p>Not found. <a href="#/enquiries">Back</a></p>'];
+  const cur = D.settings.currency || '₹', waMsg = 'Hello ' + e.name + ', this is ' + (D.settings.site_name || '') + ' regarding your enquiry ' + e.no + '.';
+  const base = location.href.replace(/admin\.html.*$/, '') + 'index.html#/account';
+  const waTrack = 'Hello ' + e.name + ', your order ' + e.no + ' is shipped. Tracking ID: ' + e.tracking_id + (e.courier ? ' (' + e.courier + ')' : '') + '. Sign in with Google at ' + base + ' to see it in My orders.';
+  return ['Enquiry ' + e.no, '<p><a href="#/enquiries">← All enquiries</a></p><div class="split"><div><div class="card"><h2>Items requested</h2><div class="tbl-wrap"><table><tr><th>Product</th><th>Size</th><th>Colour</th><th>Add-ons</th><th>Qty</th><th>Each</th></tr>' + e.items.map(i => '<tr><td><b>' + esc(i.name) + '</b>' + (i.sku ? '<br><small>' + esc(i.sku) + '</small>' : '') + (i.note ? '<br><small>Note: ' + esc(i.note) + '</small>' : '') + '</td><td>' + esc(i.size || '—') + '</td><td>' + esc(i.color || '—') + '</td><td>' + (i.addons && i.addons.length ? esc(i.addons.map(a => a.name + (a.price ? ' (+' + cur + a.price + ')' : '')).join(', ')) : '—') + '</td><td>' + i.qty + '</td><td>' + (i.unit != null ? cur + i.unit : '<small>on enquiry</small>') + '</td></tr>').join('') + '</table></div>' + (e.total ? '<p style="text-align:right;margin:.8rem 0 0"><b>Listed total: ' + cur + e.total.toLocaleString('en-IN') + '</b></p>' : '') + '</div>' +
+    '<div class="card"><h2>Customer</h2><dl class="kv"><dt>Name</dt><dd>' + esc(e.name) + '</dd><dt>Phone</dt><dd><a href="tel:' + esc(e.phone_digits) + '">' + esc(e.phone) + '</a> · <a href="https://wa.me/' + waNum(e.phone_digits) + '?text=' + encodeURIComponent(waMsg) + '" target="_blank" rel="noopener">WhatsApp</a></dd><dt>Email</dt><dd>' + (e.email ? '<a href="mailto:' + esc(e.email) + '?subject=' + encodeURIComponent('Your enquiry ' + e.no) + '">' + esc(e.email) + '</a>' : '—') + '</dd><dt>City</dt><dd>' + esc(e.city || '—') + '</dd><dt>Address</dt><dd>' + esc(e.address || '—').replace(/\n/g, '<br>') + '</dd><dt>Message</dt><dd>' + esc(e.message || '—').replace(/\n/g, '<br>') + '</dd><dt>Sent via</dt><dd>' + esc(e.channel) + '</dd><dt>Received</dt><dd>' + esc(fmt(e.created)) + '</dd></dl></div>' +
+    '<div class="card"><h2>History</h2><ul class="timeline">' + e.updates.slice().reverse().map(u => '<li><b>' + esc(STATUS[u.status] || u.status) + '</b><small>' + esc(fmt(u.at)) + '</small>' + (u.note ? '<div>' + esc(u.note).replace(/\n/g, '<br>') + '</div>' : '') + '</li>').join('') + '</ul></div></div>' +
+    '<div><form class="card" data-form="enquiry" data-id="' + esc(e.id) + '"><h2>Status &amp; tracking</h2><div class="f"><label>Order status</label><select name="status">' + sel(STATUS, e.status) + '</select></div><div class="f"><label>Tracking ID <small>(paste from courier)</small></label><input name="tracking_id" class="mono" value="' + esc(e.tracking_id) + '" placeholder="e.g. 1234567890"></div><div class="f"><label>Courier name</label><input name="courier" value="' + esc(e.courier) + '" placeholder="India Post, DTDC, Delhivery, DHL..."></div><div class="f"><label>Courier tracking link <small>(optional)</small></label><input type="url" name="tracking_url" value="' + esc(e.tracking_url) + '" placeholder="https://..."></div><div class="f"><label>Message to customer <small>(shows in the customer&#39;s My orders)</small></label><textarea name="public_note" rows="2" placeholder="e.g. Packed and handed over to courier."></textarea></div><div class="f"><label>Private note <small>(only admins)</small></label><textarea name="admin_note" rows="2">' + esc(e.admin_note) + '</textarea></div>' + (e.email ? '<div class="checks f"><label><input type="checkbox" name="notify"> Also email this update to the customer</label></div>' : '') + '<button class="btn" type="submit">Save update</button><p class="help">Pasting a tracking ID on an order not yet shipped marks it Shipped automatically.</p></form>' +
+    (e.tracking_id ? '<div class="card"><h2>Send tracking on WhatsApp</h2><a class="btn btn-ok" href="https://wa.me/' + waNum(e.phone_digits) + '?text=' + encodeURIComponent(waTrack) + '" target="_blank" rel="noopener">Message customer</a></div>' : '') + '<div class="card"><h2>Chat with customer <small>deleted automatically ' + esc(D.settings.chat_days || '24') + ' days after last message</small></h2><div class="chat-log" id="aChat"><p class="help">Loading...</p></div><form data-form="achat" data-id="' + esc(e.id) + '"><textarea name="text" rows="2" maxlength="2000" placeholder="Write a reply..."></textarea><div style="display:flex;justify-content:space-between;margin-top:.5rem"><label class="btn btn-ghost btn-sm" style="margin:0;cursor:pointer">Attach photo<input type="file" accept="image/jpeg,image/png,image/webp" data-chatfile="' + esc(e.id) + '" hidden></label><button class="btn btn-sm" type="submit">Send</button></div></form><p class="help"><button type="button" class="btn btn-ghost btn-sm" data-act="delChat" data-id="' + esc(e.id) + '">Delete this chat now</button> Use after the order is done. Photos are removed from Drive too.</p></div><div class="card"><button class="btn btn-danger btn-sm" data-act="delEnq" data-id="' + esc(e.id) + '">Delete enquiry</button></div></div></div>'];
+};
+V.products = () => {
+  const q = ST.prodQ.toLowerCase(), ids = ST.prodCat ? descIds(ST.prodCat) : null;
+  const list = D.products.filter(p => (!q || (p.name + ' ' + p.sku).toLowerCase().indexOf(q) >= 0) && (!ids || ids.indexOf(p.category_id) >= 0)).sort((a, b) => String(b.created).localeCompare(String(a.created)));
+  return ['Products', '<div class="bar"><div class="fl"><input type="search" id="prodQ" placeholder="Search name or code" value="' + esc(ST.prodQ) + '" style="width:220px"><select id="prodC" style="width:210px"><option value="">All categories</option>' + catOpts(ST.prodCat) + '</select></div><a class="btn" href="#/product/new">+ Add product</a></div><div class="card"><div class="tbl-wrap"><table><tr><th></th><th>Product</th><th>Category</th><th>Price</th><th>Add-ons</th><th>Stock</th><th>Status</th><th></th></tr>' + (list.map(p => '<tr><td>' + (cover(p) ? '<img class="thumb" src="' + esc(img(cover(p), 120)) + '" alt="">' : '<span class="thumb"></span>') + '</td><td><a href="#/product/' + esc(p.id) + '"><b>' + esc(p.name) + '</b></a><br><small>' + esc(p.sku) + '</small></td><td>' + esc(catName(p.category_id)) + '</td><td>' + (p.price > 0 ? money(p.price) : '<small>on enquiry</small>') + '</td><td>' + p.addons.length + '</td><td>' + esc(AVAIL[p.availability] || '') + '</td><td><span class="tag ' + esc(p.status) + '">' + esc(p.status) + '</span></td><td style="white-space:nowrap"><a class="btn btn-ghost btn-sm" href="#/product/' + esc(p.id) + '">Edit</a> <button class="btn btn-ghost btn-sm" data-act="togProd" data-id="' + esc(p.id) + '">' + (p.status === 'active' ? 'Hide' : 'Show') + '</button> <button class="btn btn-danger btn-sm" data-act="delProd" data-id="' + esc(p.id) + '">Delete</button></td></tr>').join('') || '<tr><td colspan="8">No products yet.</td></tr>') + '</table></div></div>'];
+};
+
+/* --- product form --- */
+function newProduct() { return { id: '', name: '', category_id: '', sku: '', short_desc: '', description: '', price: '', mrp: '', show_price: true, availability: 'in_stock', status: 'active', featured: false, field_set: 'saree', attrs: {}, sizes: [], colors: '', addons: [], custom: [], media: [] }; }
+V.product = id => {
+  if (!PF || PF._key !== id) { const p = id === 'new' ? newProduct() : D.products.find(x => x.id === id); if (!p) return ['Product', '<p>Not found. <a href="#/products">Back</a></p>']; PF = JSON.parse(JSON.stringify(p)); PF._key = id; }
+  return [PF.id ? 'Edit product' : 'Add product', productForm()];
+};
+function productForm() {
+  const p = PF, fs = FIELD_SETS[p.field_set] || FIELD_SETS.general, extra = p.sizes.filter(s => fs.sizes.indexOf(s) < 0);
+  const inp = (k, def) => { const v = p.attrs[k] || ''; return Array.isArray(def[1]) ? '<select data-attr="' + k + '"><option value="">— not specified —</option>' + def[1].map(o => '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>' : '<input data-attr="' + k + '" value="' + esc(v) + '" placeholder="' + esc(def[1]) + '">'; };
+  return '<form id="pform" data-form="product"><p><a href="#/products">← Products</a></p><div class="split"><div>' +
+    '<div class="card"><h2>Basic details</h2><div class="f"><label>Product name *</label><input name="name" required value="' + esc(p.name) + '"></div><div class="row2"><div class="f"><label>Category / sub-category</label><select name="category_id" data-act-change="catchg"><option value="">Uncategorised</option>' + catOpts(p.category_id) + '</select></div><div class="f"><label>Product code / SKU</label><input name="sku" value="' + esc(p.sku) + '"></div></div><div class="f"><label>Short description <small>(one line)</small></label><input name="short_desc" maxlength="300" value="' + esc(p.short_desc) + '"></div><div class="f"><label>Full description</label><textarea name="description" rows="5">' + esc(p.description) + '</textarea><p class="help">Leave a blank line between paragraphs.</p></div></div>' +
+    '<div class="card"><h2>Product fields</h2><div class="f"><label>Product type <small>(changes the fields below)</small></label><select name="field_set" data-act-change="typechg">' + Object.keys(FIELD_SETS).map(k => '<option value="' + k + '"' + (p.field_set === k ? ' selected' : '') + '>' + FIELD_SETS[k].label + '</option>').join('') + '</select></div><div class="row2">' + Object.keys(fs.fields).map(k => '<div class="f"><label>' + esc(fs.fields[k][0]) + '</label>' + inp(k, fs.fields[k]) + '</div>').join('') + '</div>' +
+    (fs.sizes.length ? '<h3 style="margin:1rem 0 .5rem;font-size:.95rem">Sizes</h3><div class="checks">' + fs.sizes.map(s => '<label><input type="checkbox" name="sz" value="' + esc(s) + '"' + (p.sizes.indexOf(s) >= 0 ? ' checked' : '') + '> ' + esc(s) + '</label>').join('') + '</div>' : '<h3 style="margin:1rem 0 .5rem;font-size:.95rem">Sizes</h3>') +
+    '<div class="f" style="margin-top:.6rem"><label>' + (fs.sizes.length ? 'Other sizes' : 'Sizes') + ' <small>(comma separated, e.g. 2.12, S, M, L)</small></label><input name="sizes_extra" value="' + esc(extra.join(', ')) + '"></div>' +
+    '<div class="f"><label>Colours <small>(comma separated, customer picks one)</small></label><input name="colors" value="' + esc(p.colors) + '" placeholder="Red, Maroon, Green"></div>' +
+    '<h3 style="margin:1rem 0 .3rem;font-size:.95rem">Add-ons with prices <small style="font-weight:400;color:var(--muted)">(customer ticks these; price 0 = free / on request)</small></h3><div class="chips">' + fs.addons.filter(a => !p.addons.some(x => x.name === a)).map(a => '<button type="button" class="chip" data-act="addPreset" data-n="' + esc(a) + '">+ ' + esc(a) + '</button>').join('') + '</div><div id="adBox">' + p.addons.map((a, i) => '<div class="rowx ad ad-row"><input class="ad-n" value="' + esc(a.name) + '" placeholder="e.g. Fall &amp; Pico"><input class="ad-p" type="number" min="0" step="1" value="' + esc(a.price) + '" placeholder="Price"><button type="button" class="btn btn-ghost btn-sm" data-act="rmAd" data-i="' + i + '" aria-label="Remove">×</button></div>').join('') + '</div><button type="button" class="btn btn-ghost btn-sm" data-act="addAd">+ Add another add-on</button>' +
+    '<h3 style="margin:1.2rem 0 .5rem;font-size:.95rem">Extra custom fields</h3><div id="cuBox">' + p.custom.map((c, i) => '<div class="rowx cu-row"><input class="cu-l" value="' + esc(c.label) + '" placeholder="Label e.g. Border"><input class="cu-v" value="' + esc(c.value) + '" placeholder="Value"><button type="button" class="btn btn-ghost btn-sm" data-act="rmCu" data-i="' + i + '" aria-label="Remove">×</button></div>').join('') + '</div><button type="button" class="btn btn-ghost btn-sm" data-act="addCu">+ Add field</button></div>' +
+    '<div class="card"><h2>Images &amp; videos</h2><div class="media-grid">' + p.media.map((m, i) => '<div class="mi"><div class="ph">' + (m.type === 'image' ? '<img src="' + esc(img(m.url, 300)) + '" alt="">' : m.type === 'youtube' ? '<img src="https://i.ytimg.com/vi/' + esc(ytId(m.url)) + '/mqdefault.jpg" alt=""><b>▶ YouTube</b>' : '<video src="' + esc(safe(m.url)) + '#t=0.5" preload="metadata" muted playsinline></video><b>▶ Video</b>') + '</div><div>' + (i === 0 && m.type === 'image' ? '<b>Cover</b>' : esc(m.type)) + '</div><div class="acts"><button type="button" data-act="mvM" data-i="' + i + '" data-d="-1" aria-label="Move earlier">←</button><button type="button" data-act="mvM" data-i="' + i + '" data-d="1" aria-label="Move later">→</button><button type="button" data-act="rmM" data-i="' + i + '" aria-label="Delete">×</button></div></div>').join('') + '</div>' +
+    '<div class="up"><label class="btn btn-ghost" style="margin:0;cursor:pointer">Upload images from device<input type="file" id="pimgs" accept="image/jpeg,image/png,image/webp" multiple hidden></label><div class="help" id="upMsg">JPG, PNG or WEBP. Many at once. They are resized and stored in your Google Drive.</div></div>' +
+    '<div class="f"><label>Add by link <small>(one per line: image link, video .mp4 link or YouTube link)</small></label><textarea id="mlinks" rows="3" placeholder="https://i.etsystatic.com/.../photo.jpg&#10;https://v.etsystatic.com/video/.../clip.mp4&#10;https://www.youtube.com/watch?v=XXXXXXXXXXX"></textarea><p class="help">The first image is the cover. Links to other websites can stop working if that site removes the file; uploading is safer for images.</p></div><button type="button" class="btn btn-ghost btn-sm" data-act="addLinks">Add links</button></div>' +
+    '</div><div><div class="card"><h2>Publish</h2><div class="f"><label>Visibility</label><select name="status"><option value="active"' + (p.status === 'active' ? ' selected' : '') + '>Visible on website</option><option value="hidden"' + (p.status === 'hidden' ? ' selected' : '') + '>Hidden</option></select></div><div class="f"><label>Availability</label><select name="availability">' + sel(AVAIL, p.availability) + '</select></div><div class="checks f"><label><input type="checkbox" name="featured"' + (p.featured ? ' checked' : '') + '> Featured on home page</label></div><button class="btn" type="submit">' + (p.id ? 'Save product' : 'Add product') + '</button> ' + (p.id ? '<a class="btn btn-ghost" href="index.html#/product/' + esc(p.slug) + '" target="_blank" rel="noopener">View</a>' : '') + '</div>' +
+    '<div class="card"><h2>Price</h2><div class="row2"><div class="f"><label>Price</label><input type="number" min="0" step="1" name="price" value="' + esc(p.price) + '"></div><div class="f"><label>MRP <small>(strike)</small></label><input type="number" min="0" step="1" name="mrp" value="' + esc(p.mrp) + '"></div></div><div class="checks"><label><input type="checkbox" name="show_price"' + (p.show_price ? ' checked' : '') + '> Show price on website</label></div><p class="help">Untick to show “Price on enquiry”. You can also hide all prices in Settings.</p></div></div></div></form>';
+}
+function collect() {
+  const f = $('#pform'); if (!f) return; const g = n => f.elements[n], p = PF;
+  p.name = g('name').value; p.category_id = g('category_id').value; p.sku = g('sku').value; p.short_desc = g('short_desc').value; p.description = g('description').value; p.field_set = g('field_set').value;
+  p.price = g('price').value; p.mrp = g('mrp').value; p.show_price = g('show_price').checked; p.availability = g('availability').value; p.status = g('status').value; p.featured = g('featured').checked; p.colors = g('colors').value;
+  p.attrs = {}; $$('[data-attr]', f).forEach(i => { if (i.value.trim()) p.attrs[i.dataset.attr] = i.value.trim(); });
+  p.sizes = $$('input[name=sz]:checked', f).map(i => i.value).concat(g('sizes_extra').value.split(/[,\n]+/).map(s => s.trim()).filter(Boolean)).filter((s, i, a) => a.indexOf(s) === i);
+  p.addons = $$('.ad-row', f).map(r => ({ name: $('.ad-n', r).value.trim(), price: $('.ad-p', r).value })).filter(a => a.name || a.price);
+  p.custom = $$('.cu-row', f).map(r => ({ label: $('.cu-l', r).value, value: $('.cu-v', r).value }));
+}
+const reform = () => { $('#view').innerHTML = productForm(); };
+const driveFix = u => { const m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/); return m ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1600' : u; };
+function linkToMedia(u) { u = driveFix(u.trim()); if (!safe(u)) return null; return { type: ytId(u) ? 'youtube' : /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(u) || /\/video\//i.test(u) ? 'video' : 'image', url: u }; }
+
+/* --- categories --- */
+V.categories = () => {
+  if (!CF) CF = { id: '', name: '', parent_id: '', field_set: 'general', description: '', image: '', sort: 0, active: true };
+  const flat = catFlat(), counts = {}; D.products.forEach(p => counts[p.category_id] = (counts[p.category_id] || 0) + 1);
+  const blocked = CF.id ? descIds(CF.id) : [];
+  return ['Categories', '<div class="split"><div class="card"><h2>All categories <small>Sub-categories are indented</small></h2>' + (flat.map(c => '<div class="tree-row" style="padding-left:' + (c.depth * 1.6 + .5) + 'rem"><div class="nm"><b>' + (c.depth ? '↳ ' : '') + esc(c.name) + '</b> <small>· ' + esc((FIELD_SETS[c.field_set] || {}).label || 'General') + ' · ' + (counts[c.id] || 0) + ' products' + (c.active ? '' : ' · hidden') + '</small></div><button class="btn btn-ghost btn-sm" data-act="editCat" data-id="' + esc(c.id) + '">Edit</button><button class="btn btn-danger btn-sm" data-act="delCat" data-id="' + esc(c.id) + '">Delete</button></div>').join('') || '<p>No categories yet. Add your first on the right.</p>') + '</div>' +
+    '<form class="card" data-form="category"><h2>' + (CF.id ? 'Edit category' : 'Add category') + '</h2><div class="f"><label>Name *</label><input name="name" required value="' + esc(CF.name) + '"></div><div class="f"><label>Parent category <small>(empty = main category)</small></label><select name="parent_id"><option value="">None (main category)</option>' + catOpts(CF.parent_id, blocked) + '</select></div><div class="f"><label>Product type <small>(decides the predefined fields)</small></label><select name="field_set">' + Object.keys(FIELD_SETS).map(k => '<option value="' + k + '"' + (CF.field_set === k ? ' selected' : '') + '>' + FIELD_SETS[k].label + '</option>').join('') + '</select></div><div class="f"><label>Description</label><textarea name="description" rows="2">' + esc(CF.description) + '</textarea></div><div class="row2"><div class="f"><label>Sort order</label><input type="number" name="sort" value="' + esc(CF.sort) + '"></div><div class="f"><label>&nbsp;</label><div class="checks"><label><input type="checkbox" name="active"' + (CF.active ? ' checked' : '') + '> Visible</label></div></div></div>' + imgField('image', CF.image, 'Image <small>(home page tile)</small>') + '<div class="sticky-save"><button class="btn" type="submit">' + (CF.id ? 'Save changes' : 'Add category') + '</button>' + (CF.id ? '<button type="button" class="btn btn-ghost" data-act="newCat">Cancel</button>' : '') + '</div></form></div>'];
+};
+
+/* --- newsletter --- */
+V.subscribers = () => ['Newsletter', '<div class="split"><div class="card"><div class="bar" style="margin:0 0 .8rem"><h2 style="margin:0">Subscribers <small>' + D.subscribers.length + '</small></h2><button class="btn btn-ghost btn-sm" data-act="exportSub">Export CSV</button></div><div class="tbl-wrap"><table><tr><th>Email</th><th>Phone</th><th>Source</th><th>Joined</th><th></th></tr>' + (D.subscribers.map(s => '<tr><td>' + esc(s.email || '—') + '</td><td>' + esc(s.phone || '—') + '</td><td>' + esc(s.source) + '</td><td>' + esc(ago(s.created)) + '</td><td><button class="btn btn-danger btn-sm" data-act="delSub" data-e="' + esc(s.email) + '">×</button></td></tr>').join('') || '<tr><td colspan="5">No subscribers yet.</td></tr>') + '</table></div></div>' +
+  '<form class="card" data-form="newsletter"><h2>Send a newsletter</h2><div class="f"><label>Subject</label><input name="subject" required></div><div class="f"><label>Message</label><textarea name="body" rows="8" required placeholder="Write your update. Line breaks are kept."></textarea></div><div class="f"><label>Send a test to <small>(optional)</small></label><input type="email" name="test" placeholder="your@email.com"></div><button class="btn" type="submit" data-test="1">Send test</button> <button class="btn btn-ok" type="submit" data-all="1">Send to all</button><p class="help">Sent from your Google account through Apps Script. Free Gmail allows about 100 emails per day, Google Workspace about 1,500. Each email has an unsubscribe link.</p></form></div>'];
+
+/* --- settings --- */
+const chatMsg = m => '<div class="cm ' + m.sender + '"><small>' + (m.sender === 'admin' ? 'You' : 'Customer') + ' · ' + esc(fmt(m.created)) + '</small>' + (safe(m.image) ? '<a href="' + esc(img(m.image, 1600)) + '" target="_blank" rel="noopener"><img src="' + esc(img(m.image, 600)) + '" alt="Photo"></a>' : '') + (m.text ? '<p>' + esc(m.text).replace(/\n/g, '<br>') + '</p>' : '') + '</div>';
+async function pullChat(id) { try { const r = await api('admin_messages', { enq_id: id }), el = $('#aChat'); if (!el) return; el.innerHTML = r.messages.length ? r.messages.map(chatMsg).join('') : '<p class="help">No messages yet.</p>'; el.scrollTop = el.scrollHeight; D.threads = D.threads || {}; if (r.messages.length) D.threads[id] = { n: r.messages.length, last_sender: r.messages[r.messages.length - 1].sender }; else delete D.threads[id]; } catch (e) { } }
+V.customers = () => ['Customers', '<div class="bar"><span class="help">' + D.users.length + ' customers signed up with Google. Only name, contact details and address are kept.</span><button class="btn btn-ghost btn-sm" data-act="exportUsers">Export CSV</button></div><div class="card"><div class="tbl-wrap"><table><tr><th>Name</th><th>Email</th><th>Phone</th><th>Country / city</th><th>Address</th><th>Heard about us</th><th>Joined</th><th></th></tr>' + (D.users.map(u => '<tr><td><b>' + esc(u.name) + '</b></td><td>' + esc(u.email) + '</td><td><a href="https://wa.me/' + waNum(u.phone) + '" target="_blank" rel="noopener">' + esc(u.phone) + '</a></td><td>' + esc([u.city, u.country].filter(Boolean).join(', ')) + '</td><td>' + esc(u.address).replace(/\n/g, '<br>') + '</td><td>' + esc(u.source || '—') + '</td><td>' + esc(ago(u.created)) + '</td><td><button class="btn btn-danger btn-sm" data-act="delUser" data-e="' + esc(u.email) + '">Delete</button></td></tr>').join('') || '<tr><td colspan="8">No customers yet.</td></tr>') + '</table></div></div>'];
+V.settings = () => {
+  const s = D.settings, t = (k, l, ph, area) => '<div class="f"' + (area ? ' style="grid-column:1/-1"' : '') + '><label>' + l + '</label>' + (area ? '<textarea name="' + k + '" rows="3">' + esc(s[k]) + '</textarea>' : '<input name="' + k + '" value="' + esc(s[k]) + '" placeholder="' + esc(ph || '') + '">') + '</div>', ck = (k, l) => '<label><input type="checkbox" name="' + k + '"' + (s[k] !== '0' && s[k] !== '' ? ' checked' : '') + '> ' + l + '</label>';
+  return ['Settings', '<form data-form="settings"><div class="card"><h2>Brand</h2><div class="row2">' + t('site_name', 'Site name') + t('brand_sub', 'Brand sub-line (e.g. by THS)') + t('company', 'Company name') + t('tagline', 'Tagline') + t('announcement', 'Top announcement bar text', '', 1) + '</div>' + imgField('logo', s.logo, 'Logo') + imgField('hero_image', s.hero_image, 'Home hero background image <small>(optional)</small>') + '</div>' +
+    '<div class="card"><h2>Home page &amp; text</h2><div class="row2">' + t('hero_kicker', 'Hero small line') + t('footer_note', 'Footer note') + t('hero_sub', 'Hero paragraph', '', 1) + t('newsletter_title', 'Newsletter heading') + t('newsletter_text', 'Newsletter text') + t('shipping_note', 'Shipping note (product page)', '', 1) + '</div></div>' +
+    '<div class="card"><h2>Contact</h2><div class="row2">' + t('whatsapp', 'WhatsApp number, digits with country code', '918707001215') + t('phone', 'Phone (shown in footer)') + t('email', 'Public email (shown in footer, used for “send by email”)') + t('instagram', 'Instagram URL') + t('google_url', 'Google reviews / maps URL') + t('wa_group', 'WhatsApp community / group invite link') + t('telegram', 'Telegram username (without @)', 'zariyanoor') + t('address', 'Address', '', 1) + '</div></div>' +
+    '<div class="card"><h2>How customers can send enquiries</h2><div class="checks f">' + ck('enable_site', 'Website form (saved here + emailed to you)') + ck('enable_whatsapp', 'WhatsApp (opens chat with the enquiry pre-filled)') + ck('enable_telegram', 'Telegram (copies the enquiry, opens your Telegram)') + ck('enable_email', 'Email (opens their email app)') + '</div><p class="help" style="margin-bottom:.8rem">Every enquiry, whichever button is used, is saved in this panel with an enquiry number so tracking always works.</p><div class="row2">' + t('notify_email', 'Send new-enquiry and new-message alerts to', 'blank = owner email in Code.gs') + t('chat_days', 'Delete chats automatically after this many days of no messages', '24') + t('source_options', 'Choices for “Where did you hear about us?” (comma separated)', '', 1) + '</div><div class="checks"><label><input type="checkbox" name="ack_email"' + (s.ack_email !== '0' ? ' checked' : '') + '> Email customers a confirmation when they give an email address</label></div></div>' +
+    '<div class="card"><h2>Store</h2><div class="row2">' + t('currency', 'Currency symbol') + '</div><div class="checks"><label><input type="checkbox" name="show_prices"' + (s.show_prices !== '0' ? ' checked' : '') + '> Show prices on the website (untick for a pure “price on enquiry” store)</label></div></div>' +
+    '<div class="sticky-save"><button class="btn" type="submit">Save settings</button></div></form>' +
+    '<form class="card" data-form="password" style="max-width:520px"><h2>Admin login</h2><div class="f"><label>Current password</label><input type="password" name="old_password" autocomplete="current-password" required></div><div class="f"><label>New username <small>(leave empty to keep)</small></label><input name="new_username" autocomplete="username"></div><div class="f"><label>New password <small>(8+ characters)</small></label><input type="password" name="new_password" autocomplete="new-password" minlength="8" required></div><button class="btn" type="submit">Change login</button><p class="help">Change the default password now. It is stored on the server only as a salted hash.</p></form>'];
+};
+
+/* ---------- router & render ---------- */
+function go() {
+  if (!D) return; const h = location.hash.replace(/^#\/?/, '') || 'dash', [name, arg] = h.split('/').map(decodeURIComponent);
+  if (name !== 'product') PF = null; if (name !== 'categories') CF = null;
+  const view = V[name] || V.dash, [title, html] = view(arg);
+  $('#title').textContent = title; $('#view').innerHTML = html; document.title = title + ' | Admin';
+  const newCount = D.enquiries.filter(e => e.status === 'new').length;
+  $('#nav').innerHTML = NAV.map(n => '<a href="#/' + n[0] + '" class="' + ((name === n[0] || (name === 'enquiry' && n[0] === 'enquiries') || (name === 'product' && n[0] === 'products')) ? 'on' : '') + '">' + n[1] + (n[0] === 'enquiries' && newCount ? '<span class="pill-n">' + newCount + '</span>' : '') + '</a>').join('');
+  $('#side').classList.remove('open'); window.scrollTo(0, 0);
+  if (name === 'enquiry') pullChat(arg);
+}
+window.addEventListener('hashchange', go);
+
+/* ---------- events ---------- */
+document.addEventListener('click', async ev => {
+  const t = ev.target.closest('[data-act]'); if (!t) return; const a = t.dataset.act, id = t.dataset.id;
+  try {
+    if (a === 'logout') signOut();
+    else if (a === 'menu') $('#side').classList.toggle('open');
+    else if (a === 'exportEnq') csv([['No', 'Date', 'Name', 'Phone', 'Email', 'City', 'Status', 'Tracking ID', 'Courier', 'Total', 'Items']].concat(D.enquiries.map(e => [e.no, e.created, e.name, e.phone, e.email, e.city, e.status, e.tracking_id, e.courier, e.total, e.items.map(i => i.name + ' x' + i.qty).join('; ')])), 'enquiries.csv');
+    else if (a === 'exportSub') csv([['Email', 'Phone', 'Name', 'Source', 'Joined']].concat(D.subscribers.map(s => [s.email, s.phone, s.name, s.source, s.created])), 'subscribers.csv');
+    else if (a === 'delEnq') { if (confirm('Delete this enquiry permanently?')) { await api('delete_enquiry', { id }); D.enquiries = D.enquiries.filter(e => e.id !== id); location.hash = '#/enquiries'; toast('Deleted'); } }
+    else if (a === 'togProd') { const p = D.products.find(x => x.id === id), c = JSON.parse(JSON.stringify(p)); c.status = p.status === 'active' ? 'hidden' : 'active'; const r = await api('save_product', { product: c }); Object.assign(p, r.product); go(); toast('Updated'); }
+    else if (a === 'delProd') { if (confirm('Delete this product permanently?')) { await api('delete_product', { id }); D.products = D.products.filter(p => p.id !== id); go(); toast('Deleted'); } }
+    else if (a === 'editCat') { CF = Object.assign({}, D.categories.find(c => c.id === id)); go(); }
+    else if (a === 'newCat') { CF = null; go(); }
+    else if (a === 'delCat') { if (confirm('Delete this category? Its products stay (uncategorised) and sub-categories become main categories.')) { await api('delete_category', { id }); D.categories = D.categories.filter(c => c.id !== id); D.categories.forEach(c => { if (c.parent_id === id) c.parent_id = ''; }); D.products.forEach(p => { if (p.category_id === id) p.category_id = ''; }); CF = null; go(); toast('Deleted'); } }
+    else if (a === 'delSub') { if (confirm('Remove this subscriber?')) { await api('delete_subscriber', { email: t.dataset.e }); D.subscribers = D.subscribers.filter(s => s.email !== t.dataset.e); go(); } }
+    else if (a === 'delChat') { if (confirm('Delete this whole chat (messages and photos) now?')) { const r = await api('delete_chat', { enq_id: id }); delete D.threads[id]; pullChat(id); toast(r.deleted + ' messages deleted'); } }
+    else if (a === 'delUser') { if (confirm('Delete this customer profile? Their past enquiries stay.')) { await api('delete_user', { email: t.dataset.e }); D.users = D.users.filter(u => u.email !== t.dataset.e); go(); } }
+    else if (a === 'exportUsers') csv([['Name', 'Email', 'Phone', 'Country', 'City', 'Address', 'Heard about us', 'Joined']].concat(D.users.map(u => [u.name, u.email, u.phone, u.country, u.city, u.address, u.source, u.created])), 'customers.csv');
+    else if (PF && ['addPreset', 'addAd', 'rmAd', 'addCu', 'rmCu', 'mvM', 'rmM', 'addLinks'].indexOf(a) >= 0) {
+      collect(); const i = +t.dataset.i;
+      if (a === 'addPreset') PF.addons.push({ name: t.dataset.n, price: '' });
+      else if (a === 'addAd') PF.addons.push({ name: '', price: '' });
+      else if (a === 'rmAd') PF.addons.splice(i, 1);
+      else if (a === 'addCu') PF.custom.push({ label: '', value: '' });
+      else if (a === 'rmCu') PF.custom.splice(i, 1);
+      else if (a === 'rmM') PF.media.splice(i, 1);
+      else if (a === 'mvM') { const j = i + +t.dataset.d; if (j >= 0 && j < PF.media.length) { const m = PF.media[i]; PF.media[i] = PF.media[j]; PF.media[j] = m; } }
+      else if (a === 'addLinks') { const bad = []; $('#mlinks').value.split(/\n+/).map(s => s.trim()).filter(Boolean).forEach(u => { const m = linkToMedia(u); m ? PF.media.push(m) : bad.push(u); }); if (bad.length) toast('Skipped (not a valid link): ' + bad[0], true); $('#mlinks').value = ''; }
+      reform();
+    }
+  } catch (e) { toast(e.message, true); }
+});
+document.addEventListener('change', async ev => {
+  const t = ev.target;
+  if (t.dataset && t.dataset.chatfile && t.files[0]) {
+    const id = t.dataset.chatfile, file = t.files[0], box = $('form[data-form=achat] textarea'); t.value = ''; toast('Uploading photo...');
+    try { const url = await uploadFile(file); await api('admin_send_message', { enq_id: id, image: url, text: box ? box.value.trim() : '' }); if (box) box.value = ''; await pullChat(id); } catch (e) { toast(e.message); }
+    return;
+  }
+  if (t.id === 'enqS') { ST.enqStatus = t.value; go(); }
+  else if (t.id === 'prodC') { ST.prodCat = t.value; go(); }
+  else if (t.dataset.actChange === 'typechg') { collect(); reform(); }
+  else if (t.dataset.actChange === 'catchg') { const o = t.options[t.selectedIndex], fs = o && o.dataset.fs; if (fs && PF.field_set !== fs && confirm('Switch the product fields to the “' + FIELD_SETS[fs].label + '” type used by this category?')) { collect(); PF.field_set = fs; PF.category_id = t.value; reform(); } }
+  else if (t.id === 'pimgs' && t.files.length) {
+    collect(); const files = [].slice.call(t.files), m = $('#upMsg'); let n = 0;
+    for (const f of files) { try { m.textContent = 'Uploading ' + (++n) + ' of ' + files.length + '…'; PF.media.push({ type: 'image', url: await uploadFile(f) }); } catch (e) { toast(e.message, true); } }
+    collect(); reform(); toast('Images uploaded. Remember to save the product.');
+  }
+  else if (t.dataset.upfor && t.files.length) {
+    const nm = t.dataset.upfor, m = $('#upm_' + nm); try { m.textContent = 'Uploading…'; const u = await uploadFile(t.files[0]); const inp = t.closest('form').elements[nm]; inp.value = u; const pv = $('#pv_' + nm); pv.src = img(u, 120); pv.hidden = false; m.textContent = 'Uploaded. Remember to save.'; } catch (e) { m.textContent = ''; toast(e.message, true); }
+  }
+});
+document.addEventListener('input', ev => { const t = ev.target; if (t.id === 'enqQ') { ST.enqQ = t.value; clearTimeout(window._qt); window._qt = setTimeout(() => { go(); const i = $('#enqQ'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); } if (t.id === 'prodQ') { ST.prodQ = t.value; clearTimeout(window._qt); window._qt = setTimeout(() => { go(); const i = $('#prodQ'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); } });
+document.addEventListener('submit', async ev => {
+  const f = ev.target.closest('form[data-form]'); if (!f) return; ev.preventDefault(); const k = f.dataset.form, sub = ev.submitter, btns = $$('button[type=submit]', f); btns.forEach(b => b.disabled = true);
+  try {
+    if (k === 'product') {
+      collect(); const p = JSON.parse(JSON.stringify(PF)); if (!p.name.trim()) throw new Error('Product name is required.');
+      const r = await api('save_product', { product: p }), i = D.products.findIndex(x => x.id === r.product.id);
+      if (i >= 0) D.products[i] = r.product; else D.products.unshift(r.product);
+      PF = JSON.parse(JSON.stringify(r.product)); PF._key = r.product.id; if (location.hash !== '#/product/' + r.product.id) { history.replaceState(null, '', '#/product/' + r.product.id); } reform(); toast('Product saved');
+    }
+    else if (k === 'category') {
+      const fd = new FormData(f), c = { id: CF.id, name: fd.get('name'), parent_id: fd.get('parent_id'), field_set: fd.get('field_set'), description: fd.get('description'), sort: fd.get('sort'), active: !!fd.get('active'), image: fd.get('image') };
+      const r = await api('save_category', { category: c }), i = D.categories.findIndex(x => x.id === r.category.id); if (i >= 0) D.categories[i] = r.category; else D.categories.push(r.category); CF = null; go(); toast('Category saved');
+    }
+    else if (k === 'enquiry') {
+      const fd = new FormData(f), r = await api('update_enquiry', { id: f.dataset.id, status: fd.get('status'), tracking_id: fd.get('tracking_id'), courier: fd.get('courier'), tracking_url: fd.get('tracking_url'), public_note: fd.get('public_note'), admin_note: fd.get('admin_note'), notify: !!fd.get('notify') });
+      const i = D.enquiries.findIndex(x => x.id === r.enquiry.id); D.enquiries[i] = r.enquiry; go(); toast('Enquiry updated. The customer sees it in My orders.');
+    }
+    else if (k === 'settings') {
+      const o = {}; $$('input,textarea', f).forEach(el => { if (el.type === 'file' || !el.name) return; o[el.name] = el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value; });
+      const r = await api('save_settings', { settings: o }); D.settings = r.settings; $('#sbName').textContent = D.settings.site_name; toast('Settings saved');
+    }
+    else if (k === 'password') { await api('change_password', { old_password: f.old_password.value, new_username: f.new_username.value, new_password: f.new_password.value }); f.reset(); toast('Login changed. Use the new details next time.'); }
+    else if (k === 'achat') {
+      const t = f.text.value.trim(); if (!t) throw new Error('Write a message first.');
+      await api('admin_send_message', { enq_id: f.dataset.id, text: t }); f.text.value = ''; await pullChat(f.dataset.id);
+    }
+    else if (k === 'newsletter') {
+      const fd = new FormData(f), all = ev.submitter && ev.submitter.dataset.all, test = fd.get('test');
+      if (!all && !test) throw new Error('Enter an email address for the test.');
+      if (all && !confirm('Send this newsletter to all ' + D.subscribers.length + ' subscribers?')) { btns.forEach(b => b.disabled = false); return; }
+      const r = await api('send_newsletter', { subject: fd.get('subject'), body: fd.get('body'), test: all ? '' : test }); toast('Sent to ' + r.sent + (r.sent === 1 ? ' person' : ' people'));
+    }
+  } catch (e) { toast(e.message, true); }
+  btns.forEach(b => b.disabled = false);
+});
+
+boot();
+</script>
+</body>
+</html>
